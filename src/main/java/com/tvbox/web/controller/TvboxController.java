@@ -7,6 +7,7 @@ import com.tvbox.web.model.request.CategoryRequest;
 import com.tvbox.web.model.request.LoadConfigRequest;
 import com.tvbox.web.service.DiagLog;
 import com.tvbox.web.service.ProgressTrackerService;
+import com.tvbox.web.service.SiteProbeService;
 import com.tvbox.web.service.TvboxFacadeService;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
@@ -33,10 +34,24 @@ public class TvboxController {
     private static final Logger log = LoggerFactory.getLogger(TvboxController.class);
     private final TvboxFacadeService facadeService;
     private final ProgressTrackerService progressTracker;
+    private final SiteProbeService siteProbeService;
 
-    public TvboxController(TvboxFacadeService facadeService, ProgressTrackerService progressTracker) {
+    public TvboxController(TvboxFacadeService facadeService, ProgressTrackerService progressTracker,
+                           SiteProbeService siteProbeService) {
         this.facadeService = facadeService;
         this.progressTracker = progressTracker;
+        this.siteProbeService = siteProbeService;
+    }
+
+    /**
+     * 站点可用性探测：搜索 -> 详情 -> 取播放地址 -> 读取视频数据。
+     * wd 可传多个测试片名（逗号分隔），依次尝试直到搜到影片。
+     */
+    @GetMapping("/source/{key}/probe")
+    public JsonNode probe(HttpSession session,
+                          @PathVariable String key,
+                          @RequestParam(defaultValue = "仙逆,庆余年") String wd) {
+        return siteProbeService.probe(session.getId(), key, wd);
     }
 
     @PostMapping("/config/load")

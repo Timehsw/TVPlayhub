@@ -28,6 +28,7 @@ export default function PlayerView() {
 
   const [speedBoost, setSpeedBoost] = useState(false)
   const [playerKey, setPlayerKey] = useState(0)
+  const [playError, setPlayError] = useState('')
   const longPressTimer = useRef(null)
   const saveTimerRef = useRef(null)
   const seekedRef = useRef(false)
@@ -174,8 +175,20 @@ export default function PlayerView() {
             <PlyrPlayer
               key={playerKey}
               url={videoUrl}
+              onError={setPlayError}
+              onReady={() => setPlayError('')}
               style={{ borderRadius: 12, overflow: 'hidden' }}
             />
+            {playError && (
+              <div className="play-error">
+                <div style={{ fontWeight: 600, marginBottom: 4 }}>这条线路暂时播放不了</div>
+                <div style={{ opacity: 0.85, marginBottom: 12 }}>{playError}</div>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  <Button size="small" onClick={() => { setPlayError(''); setPlayerKey((k) => k + 1) }}>重试</Button>
+                  {source && vod && <Button size="small" type="primary" onClick={handleBack}>回到选集，换一条线路</Button>}
+                </div>
+              </div>
+            )}
             {speedBoost && (
               <div style={{
                 position: 'absolute',

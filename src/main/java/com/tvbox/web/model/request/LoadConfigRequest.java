@@ -4,7 +4,7 @@ import jakarta.validation.constraints.NotBlank;
 
 public class LoadConfigRequest {
 
-    @NotBlank
+    @NotBlank(message = "配置地址不能为空")
     private String url;
 
     public String getUrl() {

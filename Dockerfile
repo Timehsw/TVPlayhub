@@ -15,7 +15,13 @@ ENV APP_PORT=18080 \
     APP_SPIDER_OPERATION_MAX_CONCURRENCY=2 \
     APP_SCRIPT_MAX_CONCURRENCY=2
 
-RUN apt-get update \
+# 国内网络下官方 Debian 源可能很慢或被代理拒绝，可用 --build-arg APT_MIRROR_HOST=mirrors.aliyun.com 切换镜像站。
+# 默认留空，行为与原来完全一致（GitHub Actions 构建不受影响）。
+ARG APT_MIRROR_HOST=
+RUN if [ -n "$APT_MIRROR_HOST" ]; then \
+        sed -i "s|deb.debian.org|${APT_MIRROR_HOST}|g" /etc/apt/sources.list.d/debian.sources; \
+    fi \
+    && apt-get update \
     && apt-get install -y --no-install-recommends \
         bash \
         ca-certificates \

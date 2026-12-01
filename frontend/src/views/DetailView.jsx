@@ -71,6 +71,13 @@ export default function DetailView() {
   const detail = store.currentDetail
   const wallVideo = store.wallVideos.find((v) => v.id === vodId || v.sources?.some((s) => s.vodId === vodId))
 
+  // 站点测试时验证过能出流的线路名，进详情页时默认选它，并给它标上「已验证」
+  const verifiedFlag = (() => {
+    const site = store.sources.find((s) => s.uid === (detail?.sourceUid || sourceUid))
+    const result = site && store.getSiteResult(site)
+    return result?.status === 'playable' ? result.flag || '' : ''
+  })()
+
   // Get history entry
   const historyEntry = isGroup
     ? store.history.find((h) => h.isGroup && h.sources?.some((s) => s.vodId === vodId || s.uid === sourceUid))
@@ -136,6 +143,12 @@ export default function DetailView() {
           setSelectedLine(historyEntry.lineIndex ?? 0)
           setSelectedEp(historyEntry.episodeIndex ?? -1)
         }
+      } else {
+        // 没有观看记录：优先选站点测试验证过的线路
+        const site = store.sources.find((s) => s.uid === sourceUid)
+        const result = site && store.getSiteResult(site)
+        const idx = result?.status === 'playable' && result.flag ? (d.playGroups?.findIndex((g) => g.flag === result.flag) ?? -1) : -1
+        if (idx >= 0) setSelectedLine(idx)
       }
     })
   }, [sourceUid, vodId, isGroup])
@@ -180,7 +193,7 @@ export default function DetailView() {
           lineIndex,
         })
         navigate(`/player?url=${encodeURIComponent(playUrl)}&title=${encodeURIComponent(groupDetail?.name || wallVideo?.name || '')}&ep=${encodeURIComponent(ep.name)}&source=${line.sourceUid}&vod=${wallVideo?.id || ''}&group=1&seek=${seekTime}`)
-      }).catch(() => message.error('获取播放地址失败'))
+      }).catch((err) => message.error({ content: `获取播放地址失败：${err.message || ''}${err.hint || ''}`, duration: 5 }))
       .finally(() => setLoadingEpIdx(-1))
     },
     [groupLines, wallVideo, groupDetail, groupSources, store, navigate]
@@ -209,7 +222,7 @@ export default function DetailView() {
           store.upsertHistory({ ...playback, lineIndex: groupIndex, url: playUrl })
           navigate(`/player?url=${encodeURIComponent(playUrl)}&title=${encodeURIComponent(playback.title)}&ep=${encodeURIComponent(playback.episodeName)}&source=${d.sourceUid}&vod=${d.id}&seek=${seekTime}`)
         }
-      }).catch((err) => message.error('播放失败: ' + err.message))
+      }).catch((err) => message.error({ content: `没能取到播放地址：${err.message}${err.hint || ''}`, duration: 5 }))
       .finally(() => { setLoadingEpIdx(-1); if (isMainBtn) setAutoPlaying(false) })
     },
     [store, navigate]
@@ -237,12 +250,12 @@ export default function DetailView() {
   // Group mode
   if (isGroup) {
     return (
-      <motion.div variants={pageVariants} initial="initial" animate="animate" exit="exit" style={{ padding: '24px', maxWidth: 1200, margin: '0 auto' }}>
+      <motion.div variants={pageVariants} initial="initial" animate="animate" exit="exit" className="page-wrap detail-wrap">
         <Button type="text" icon={<ArrowLeftOutlined />} onClick={handleBack} style={{ marginBottom: 16 }}>返回</Button>
 
         <div style={{ background: '#fff', borderRadius: 20, overflow: 'hidden', border: '1px solid #f0f0f0', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
           <div style={{ display: 'flex', gap: 0, flexWrap: 'wrap' }}>
-            <div style={{ width: 280, minHeight: 400, position: 'relative', overflow: 'hidden', flexShrink: 0, background: '#f5f5f5' }}>
+            <div className="detail-poster" style={{ width: 280, minHeight: 400, position: 'relative', overflow: 'hidden', flexShrink: 0, background: '#f5f5f5' }}>
               {(wallVideo?.pic || groupDetail?.pic || historyEntry?.poster) ? (
                 <img src={wallVideo?.pic || groupDetail?.pic || historyEntry?.poster} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} onError={(e) => { e.target.style.display = 'none' }} />
               ) : (
@@ -257,7 +270,7 @@ export default function DetailView() {
               )}
             </div>
 
-            <div style={{ flex: 1, minWidth: 300, padding: '28px 32px' }}>
+            <div className="detail-info" style={{ flex: 1, minWidth: 300, padding: '28px 32px' }}>
               <Title level={2} style={{ margin: '0 0 12px', fontWeight: 700 }}>{groupDetail?.name || wallVideo?.name || historyEntry?.title || ''}</Title>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 16 }}>
                 {groupDetail?.type && <Tag color="processing" style={{ borderRadius: 6 }}>{groupDetail.type}</Tag>}
@@ -302,7 +315,7 @@ export default function DetailView() {
           {groupLines.length > 0 && (
             <>
               <Divider style={{ margin: 0 }} />
-              <div style={{ padding: '24px 32px' }}>
+              <div className="detail-section">
                 <Title level={5} style={{ margin: '0 0 16px' }}>播放线路</Title>
                 <Select
                   value={selectedLine}
@@ -325,7 +338,7 @@ export default function DetailView() {
           {groupLines[selectedLine]?.episodes?.length > 0 && (
             <>
               <Divider style={{ margin: 0 }} />
-              <div style={{ padding: '24px 32px' }}>
+              <div className="detail-section">
                 <Title level={5} style={{ margin: '0 0 16px' }}>选集</Title>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                   {groupLines[selectedLine].episodes.map((ep, i) => (
@@ -363,7 +376,7 @@ export default function DetailView() {
   // Single source mode
   if (store.loading.detail && !detail) {
     return (
-      <motion.div variants={pageVariants} initial="initial" animate="animate" exit="exit" style={{ padding: '24px', maxWidth: 1200, margin: '0 auto' }}>
+      <motion.div variants={pageVariants} initial="initial" animate="animate" exit="exit" className="page-wrap detail-wrap">
         <div style={{ display: 'flex', gap: 32, padding: '40px 0' }}>
           <div className="skeleton-shimmer" style={{ width: 300, height: 450, borderRadius: 20, flexShrink: 0 }} />
           <div style={{ flex: 1 }}>
@@ -378,9 +391,17 @@ export default function DetailView() {
 
   if (!detail) {
     return (
-      <motion.div variants={pageVariants} initial="initial" animate="animate" exit="exit" style={{ padding: '24px', maxWidth: 1200, margin: '0 auto' }}>
+      <motion.div variants={pageVariants} initial="initial" animate="animate" exit="exit" className="page-wrap detail-wrap">
         <Button type="text" icon={<ArrowLeftOutlined />} onClick={handleBack} style={{ marginBottom: 16 }}>返回</Button>
-        <Empty description={loadError || '未找到视频信息'} style={{ padding: '80px 0', background: '#fff', borderRadius: 20 }}>
+        <Empty
+          description={
+            <span>
+              {store.detailError?.message || loadError || '未找到视频信息'}
+              {store.detailError?.hint && <><br /><Text type="secondary" style={{ fontSize: 13 }}>{store.detailError.hint}</Text></>}
+            </span>
+          }
+          style={{ padding: '80px 0', background: '#fff', borderRadius: 20 }}
+        >
           <Space>
             <Button type="primary" onClick={() => navigate('/')}>返回首页</Button>
             <Button icon={<ReloadOutlined />} onClick={handleRetry}>重试</Button>
@@ -395,12 +416,12 @@ export default function DetailView() {
   const currentGroup = playGroups[selectedLine]
 
   return (
-    <motion.div variants={pageVariants} initial="initial" animate="animate" exit="exit" style={{ padding: '24px', maxWidth: 1200, margin: '0 auto' }}>
+    <motion.div variants={pageVariants} initial="initial" animate="animate" exit="exit" className="page-wrap detail-wrap">
       <Button type="text" icon={<ArrowLeftOutlined />} onClick={() => navigate(-1)} style={{ marginBottom: 16 }}>返回</Button>
 
       <div style={{ background: '#fff', borderRadius: 20, overflow: 'hidden', border: '1px solid #f0f0f0', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
         <div style={{ display: 'flex', gap: 0, flexWrap: 'wrap' }}>
-          <div style={{ width: 280, minHeight: 400, position: 'relative', overflow: 'hidden', flexShrink: 0, background: '#f5f5f5' }}>
+          <div className="detail-poster" style={{ width: 280, minHeight: 400, position: 'relative', overflow: 'hidden', flexShrink: 0, background: '#f5f5f5' }}>
             {detail.pic ? (
               <img src={detail.pic} alt={detail.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} onError={(e) => { e.target.style.display = 'none' }} />
             ) : (
@@ -410,7 +431,7 @@ export default function DetailView() {
             )}
           </div>
 
-          <div style={{ flex: 1, minWidth: 300, padding: '28px 32px' }}>
+          <div className="detail-info" style={{ flex: 1, minWidth: 300, padding: '28px 32px' }}>
             <Title level={2} style={{ margin: '0 0 12px', fontWeight: 700 }}>{detail.name}</Title>
             {meta && <Text type="secondary" style={{ display: 'block', marginBottom: 16 }}>{meta}</Text>}
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 20 }}>
@@ -436,7 +457,7 @@ export default function DetailView() {
         {playGroups.length > 0 && (
           <>
             <Divider style={{ margin: 0 }} />
-            <div style={{ padding: '24px 32px' }}>
+            <div className="detail-section">
               <Title level={5} style={{ margin: '0 0 16px' }}>播放线路</Title>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                 {playGroups.map((g, i) => (
@@ -448,6 +469,9 @@ export default function DetailView() {
                   >
                     <CloudServerOutlined style={{ marginRight: 4 }} />
                     {g.flag}
+                    {verifiedFlag && g.flag === verifiedFlag && (
+                      <span style={{ marginLeft: 6, color: '#389e0d', fontSize: 12 }}>✓ 已验证可播</span>
+                    )}
                   </Tag>
                 ))}
               </div>
@@ -458,7 +482,7 @@ export default function DetailView() {
         {currentGroup?.episodes?.length > 0 && (
           <>
             <Divider style={{ margin: 0 }} />
-            <div style={{ padding: '24px 32px' }}>
+            <div className="detail-section">
               <Title level={5} style={{ margin: '0 0 16px' }}>选集 ({currentGroup.flag})</Title>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                 {currentGroup.episodes.map((ep, i) => (

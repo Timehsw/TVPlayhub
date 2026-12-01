@@ -64,7 +64,15 @@ const PlyrPlayer = forwardRef(({ url, poster, onTimeUpdate, onError, onReady, st
       } catch {}
     }
 
-    video.addEventListener('error', () => handleError('视频加载失败'))
+    // 把浏览器的媒体错误码翻译成用户看得懂的原因
+    const onVideoError = () => {
+      const code = video.error?.code
+      if (code === 2) handleError('视频服务器连接失败，可能是链接已过期或服务器拒绝了请求。可以换一条线路试试。')
+      else if (code === 3) handleError('这个视频的格式当前浏览器无法解码。可以换一条线路或换个浏览器试试。')
+      else if (code === 4) handleError('浏览器无法播放这个地址：链接可能已失效、不是视频文件，或视频编码（如 H.265）当前浏览器不支持。可以换一条线路试试。')
+      else handleError('视频加载失败。可以换一条线路试试。')
+    }
+    video.addEventListener('error', onVideoError)
     video.addEventListener('loadedmetadata', initPlayer)
 
     if (isHls && Hls.isSupported()) {
@@ -77,11 +85,15 @@ const PlyrPlayer = forwardRef(({ url, poster, onTimeUpdate, onError, onReady, st
         if (data.fatal) {
           if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
             hls.startLoad()
-            setTimeout(() => { if (!destroyed && video.readyState < 2) handleError('网络加载失败') }, 8000)
+            setTimeout(() => {
+              if (!destroyed && video.readyState < 2) {
+                handleError('视频服务器无法连接，或不允许在网页里播放（跨域限制）。可以换一条线路或换一个站点试试。')
+              }
+            }, 8000)
           } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
             hls.recoverMediaError()
           } else {
-            handleError('播放出错')
+            handleError('视频播放出错，可以换一条线路试试。')
           }
         }
       })
@@ -97,7 +109,7 @@ const PlyrPlayer = forwardRef(({ url, poster, onTimeUpdate, onError, onReady, st
     return () => {
       destroyed = true
       video.removeEventListener('timeupdate', onTime)
-      video.removeEventListener('error', () => {})
+      video.removeEventListener('error', onVideoError)
       video.removeEventListener('loadedmetadata', initPlayer)
       if (playerRef.current) { playerRef.current.destroy(); playerRef.current = null }
       if (hlsRef.current) { hlsRef.current.destroy(); hlsRef.current = null }
@@ -106,7 +118,7 @@ const PlyrPlayer = forwardRef(({ url, poster, onTimeUpdate, onError, onReady, st
 
   return (
     <div style={{ width: '100%', background: '#000', borderRadius: 12, overflow: 'hidden', ...style }}>
-      <video ref={videoRef} poster={poster} style={{ width: '100%', display: 'block' }} playsInline crossOrigin="anonymous" />
+      <video ref={videoRef} poster={poster} style={{ width: '100%', display: 'block' }} playsInline />
     </div>
   )
 })

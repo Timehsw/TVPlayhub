@@ -1,12 +1,16 @@
 import React, { useState, useRef } from 'react'
 import { Form, Input, Button, Select, Space, Divider, Typography, message, List, Popconfirm, AutoComplete, Switch, Modal } from 'antd'
-import { DeleteOutlined, LinkOutlined, HistoryOutlined, ClockCircleOutlined, RobotOutlined, CheckCircleOutlined, CloseCircleOutlined, LoadingOutlined, ExportOutlined, ImportOutlined, LockOutlined } from '@ant-design/icons'
+import { DeleteOutlined, LinkOutlined, HistoryOutlined, ClockCircleOutlined, RobotOutlined, CheckCircleOutlined, CloseCircleOutlined, LoadingOutlined, ExportOutlined, ImportOutlined, LockOutlined, ExperimentOutlined } from '@ant-design/icons'
+import { useNavigate } from 'react-router-dom'
 import { useStore } from '../stores/useStore'
+import { errorText } from '../api/client'
+import { packageName } from '../data/packages'
 
 const { Text, Title } = Typography
 
 export default function SettingsDrawer({ onClose }) {
   const store = useStore()
+  const navigate = useNavigate()
   const [configInput, setConfigInput] = useState(store.configUrl || '')
   const [loading, setLoading] = useState(false)
   const [aiTesting, setAiTesting] = useState(false)
@@ -27,7 +31,7 @@ export default function SettingsDrawer({ onClose }) {
       setConfigInput(target)
       message.success('配置加载成功')
     } catch (err) {
-      message.error('加载失败: ' + err.message)
+      message.error({ content: `配置加载失败：${errorText(err)}`, duration: 6 })
     } finally {
       setLoading(false)
     }
@@ -156,7 +160,10 @@ export default function SettingsDrawer({ onClose }) {
 
   return (
     <div>
-      <Title level={5} style={{ marginBottom: 16 }}>数据源配置</Title>
+      <Title level={5} style={{ marginBottom: 8 }}>数据源配置</Title>
+      <Text type="secondary" style={{ display: 'block', marginBottom: 12, fontSize: 13 }}>
+        当前使用：<Text strong>{packageName(store.packageId)}</Text>。东篱、肥猫已内置，在首页顶部一键切换；这里用来加载你自己的配置地址（中文域名也可以直接粘贴）。
+      </Text>
       <Form layout="vertical">
         <Form.Item label="配置地址" style={{ marginBottom: 12 }}>
           <Space.Compact style={{ width: '100%' }}>
@@ -212,8 +219,8 @@ export default function SettingsDrawer({ onClose }) {
             value={store.settings.searchScope}
             onChange={(v) => store.updateSettings({ searchScope: v })}
             options={[
-              { label: '全部源', value: 'all' },
-              { label: '当前源', value: 'current' },
+              { label: '全部可用站点', value: 'all' },
+              { label: '当前站点', value: 'current' },
             ]}
           />
         </Form.Item>
@@ -312,27 +319,13 @@ export default function SettingsDrawer({ onClose }) {
       {store.sources.length > 0 && (
         <>
           <Divider />
-          <Title level={5} style={{ marginBottom: 16 }}>已加载源 ({store.sources.length})</Title>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-            {store.sources.map((s) => (
-              <div
-                key={s.uid}
-                style={{
-                  padding: '6px 12px',
-                  borderRadius: 8,
-                  background: store.selectedSourceUid === s.uid ? '#e6f4ff' : '#f5f5f5',
-                  border: `1px solid ${store.selectedSourceUid === s.uid ? '#91caff' : '#e8e8e8'}`,
-                  fontSize: 13,
-                  color: store.selectedSourceUid === s.uid ? '#1677ff' : '#666',
-                  cursor: 'pointer',
-                  transition: 'all 0.2s ease',
-                }}
-                onClick={() => store.selectSource(s.uid)}
-              >
-                {s.name}
-              </div>
-            ))}
-          </div>
+          <Title level={5} style={{ marginBottom: 12 }}>站点 ({store.sources.length})</Title>
+          <Text type="secondary" style={{ display: 'block', marginBottom: 12, fontSize: 13 }}>
+            切换站点、查看哪些站点可用、重新测试，都在「站点管理」里。
+          </Text>
+          <Button icon={<ExperimentOutlined />} onClick={() => { onClose?.(); navigate('/sites') }}>
+            打开站点管理
+          </Button>
         </>
       )}
 

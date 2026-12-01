@@ -37,6 +37,7 @@ public class ConfigService {
 
     private static final Logger log = LoggerFactory.getLogger(ConfigService.class);
     private static final Pattern WRAPPED_BASE64_PATTERN = Pattern.compile("[A-Za-z0-9]{8}\\*\\*");
+    private static final Pattern NON_ASCII_URL_PATTERN = Pattern.compile("^(https?://)([^/?#]*)(.*)$", Pattern.DOTALL | Pattern.CASE_INSENSITIVE);
     private static final String PK_SEPARATOR = ";pk;";
     private static final String CLAN_PREFIX = "clan://";
     private static final String GLOBAL_SESSION_KEY = "__global__";
@@ -184,22 +185,49 @@ public class ConfigService {
         return StringUtils.hasText(sessionId) ? sessionId.trim() : GLOBAL_SESSION_KEY;
     }
 
+    private static final int CONFIG_FETCH_ATTEMPTS = 3;
+
+    /**
+     * 拉取配置文本。连接超时、连接被重置这类网络波动自动重试（最多 3 次），
+     * HTTP 状态码错误（404 等）说明地址本身有问题，不重试。
+     */
     private String fetchText(String url) {
-        try {
-            HttpRequest request = HttpRequest.newBuilder(URI.create(url))
-                    .header("User-Agent", "okhttp/3.15")
-                    .header("Accept", "application/json,text/plain,*/*")
-                    .timeout(Duration.ofSeconds(20))
-                    .GET()
-                    .build();
-            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
-            if (response.statusCode() >= 200 && response.statusCode() < 300) {
-                return response.body();
+        IOException lastNetworkError = null;
+        for (int attempt = 1; attempt <= CONFIG_FETCH_ATTEMPTS; attempt++) {
+            try {
+                HttpRequest request = HttpRequest.newBuilder(URI.create(url))
+                        .header("User-Agent", "okhttp/3.15")
+                        .header("Accept", "application/json,text/plain,*/*")
+                        .timeout(Duration.ofSeconds(20))
+                        .GET()
+                        .build();
+                HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+                if (response.statusCode() >= 200 && response.statusCode() < 300) {
+                    return response.body();
+                }
+                throw new IllegalStateException("拉取配置失败: status=" + response.statusCode());
+            } catch (IOException ex) {
+                lastNetworkError = ex;
+                log.warn("[CONFIG] 拉取配置第 {}/{} 次失败: {}", attempt, CONFIG_FETCH_ATTEMPTS, ex.toString());
+                if (attempt < CONFIG_FETCH_ATTEMPTS) {
+                    try {
+                        Thread.sleep(800L * attempt);
+                    } catch (InterruptedException interrupted) {
+                        Thread.currentThread().interrupt();
+                        throw new IllegalStateException("拉取配置失败: 请求被中断", interrupted);
+                    }
+                }
+            } catch (InterruptedException ex) {
+                Thread.currentThread().interrupt();
+                throw new IllegalStateException("拉取配置失败: 请求被中断", ex);
+            } catch (IllegalStateException ex) {
+                throw ex;
+            } catch (RuntimeException ex) {
+                // 例如 URI 格式不正确
+                throw new IllegalStateException("拉取配置失败: " + ex.getMessage(), ex);
             }
-            throw new IllegalStateException("拉取配置失败: status=" + response.statusCode());
-        } catch (Exception ex) {
-            throw new IllegalStateException("拉取配置失败: " + ex.getMessage(), ex);
         }
+        throw new IllegalStateException("拉取配置失败: " + (lastNetworkError == null ? "unknown" : lastNetworkError.getMessage()), lastNetworkError);
     }
 
     private ResolvedConfigTarget resolveConfigTarget(String rawUrl) {
@@ -225,10 +253,72 @@ public class ConfigService {
 
     private String normalizeHttpLikeUrl(String rawUrl) {
         String url = rawUrl.trim();
-        if (url.startsWith("http://") || url.startsWith("https://") || url.startsWith(CLAN_PREFIX)) {
+        if (url.startsWith(CLAN_PREFIX)) {
             return url;
         }
-        return "http://" + url;
+        if (!(url.startsWith("http://") || url.startsWith("https://"))) {
+            url = "http://" + url;
+        }
+        return toAsciiUrl(url);
+    }
+
+    /**
+     * 中文域名转 punycode、路径里的非 ASCII 字符做 UTF-8 百分号编码，
+     * 这样用户可以直接粘贴 http://肥猫.net/tv 这类地址。纯 ASCII 地址原样返回。
+     */
+    static String toAsciiUrl(String url) {
+        boolean ascii = true;
+        for (int i = 0; i < url.length(); i++) {
+            if (url.charAt(i) > 127) {
+                ascii = false;
+                break;
+            }
+        }
+        if (ascii) {
+            return url;
+        }
+        Matcher matcher = NON_ASCII_URL_PATTERN.matcher(url);
+        if (!matcher.matches()) {
+            return url;
+        }
+        String scheme = matcher.group(1);
+        String authority = matcher.group(2);
+        String rest = matcher.group(3);
+        try {
+            String userInfo = "";
+            int at = authority.lastIndexOf('@');
+            if (at >= 0) {
+                userInfo = authority.substring(0, at + 1);
+                authority = authority.substring(at + 1);
+            }
+            String host = authority;
+            String port = "";
+            int colon = authority.lastIndexOf(':');
+            if (!authority.startsWith("[") && colon > 0 && authority.substring(colon + 1).chars().allMatch(Character::isDigit)) {
+                host = authority.substring(0, colon);
+                port = authority.substring(colon);
+            }
+            if (!authority.startsWith("[")) {
+                host = java.net.IDN.toASCII(host, java.net.IDN.ALLOW_UNASSIGNED);
+            }
+            return scheme + userInfo + host + port + percentEncodeNonAscii(rest);
+        } catch (IllegalArgumentException ex) {
+            return url;
+        }
+    }
+
+    private static String percentEncodeNonAscii(String text) {
+        StringBuilder out = new StringBuilder(text.length() + 16);
+        text.codePoints().forEach(cp -> {
+            if (cp < 128) {
+                out.append((char) cp);
+            } else {
+                for (byte b : new String(Character.toChars(cp)).getBytes(StandardCharsets.UTF_8)) {
+                    out.append('%').append(String.format("%02X", b & 0xFF));
+                }
+            }
+        });
+        return out.toString();
     }
 
     private String decodeWrappedIfNeeded(String content, String configKey) {

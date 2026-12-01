@@ -100,6 +100,34 @@ docker run -d --name playhub -p 18080:18080 mcgtekwrt/playhub
 
 > 自定义端口：`-p 8080:18080` → 访问 `http://localhost:8080`
 
+### 本地开发与自建镜像
+
+需要 JDK 17、Maven 3.9、Node 22。网络需要代理时，Maven 用 JVM 参数（`MAVEN_OPTS="-Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=7890"`），Docker 构建用 `--network=host` 加 `--build-arg HTTPS_PROXY=...`。
+
+```bash
+# 1. 构建前端，产物输出到 src/main/resources/static
+cd frontend && npm ci && npm run build && cd ..
+
+# 2. 打包后端（会把前端一起打进 jar），并运行单元测试
+mvn package
+
+# 3. 本地运行，访问 http://127.0.0.1:18080
+java -jar target/playhub-1.0.1.jar --spring.config.additional-location=file:docker/application.yml
+
+# 4. 构建自己的镜像（Dockerfile 直接复制 target/playhub-*.jar）
+docker build -t <你的DockerHub用户名>/tvplayhub:latest .
+docker push <你的DockerHub用户名>/tvplayhub:latest
+```
+
+> 仓库里提交的是构建好的 `target/playhub-*.jar`，Dockerfile 和 GitHub Actions 都直接使用它。改了前端或后端后，需要重新执行第 1、2 步并提交新的 jar。
+
+### 内置配置包与站点状态
+
+首页顶部可一键切换内置的「东篱」「肥猫」配置包，也可在设置里加载自己的配置地址（中文域名可直接粘贴）。站点默认只显示测试验证过「能搜索、能选集、能读到视频数据」的站点，其余默认隐藏。
+
+- 内置的测试结果在 `frontend/src/data/siteStatus.json`，是某一时刻的快照；上游站点会变化，可在「站点」页重新测试，结果只保存在本机浏览器里。
+- 测试接口为 `GET /api/source/{站点}/probe?wd=仙逆,庆余年`，服务端依次做搜索、详情、取播放地址，并真正读取视频清单和首个分片。
+
 ---
 
 ## <img src="https://raw.githubusercontent.com/twitter/twemoji/master/assets/svg/1f4d6.svg" width="24" /> 使用指南

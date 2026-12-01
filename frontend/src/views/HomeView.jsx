@@ -1,11 +1,13 @@
 import React, { useEffect, useState, useCallback } from 'react'
-import { Input, Tabs, Typography, Spin, Empty, Button, AutoComplete } from 'antd'
-import { SearchOutlined, RobotOutlined, ClockCircleOutlined } from '@ant-design/icons'
+import { Input, Tabs, Typography, Spin, Empty, Button, AutoComplete, Collapse, Space } from 'antd'
+import { SearchOutlined, RobotOutlined, ClockCircleOutlined, ReloadOutlined, ExperimentOutlined } from '@ant-design/icons'
 import { motion } from 'framer-motion'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../stores/useStore'
 import VideoCard from '../components/VideoCard'
+import SiteBar from '../components/SiteBar'
 import { classIdOf, classNameOf } from '../utils'
+import { isUsable } from '../utils/siteStatus'
 
 const { Text, Title } = Typography
 
@@ -15,13 +17,60 @@ const pageVariants = {
   exit: { opacity: 0, y: -8, transition: { duration: 0.2 } },
 }
 
+// 把失败的站点按原因分组，避免几十行重复文字
+function groupFailures(failed) {
+  const groups = new Map()
+  for (const f of failed) {
+    const key = f.message
+    if (!groups.has(key)) groups.set(key, { message: f.message, hint: f.hint, names: [] })
+    groups.get(key).names.push(f.name)
+  }
+  return [...groups.values()].sort((a, b) => b.names.length - a.names.length)
+}
+
+function SearchReport({ report, onManage }) {
+  if (!report) return null
+  const failedCount = report.failed.length
+  const groups = groupFailures(report.failed)
+  return (
+    <div className="search-report">
+      <Text style={{ fontSize: 13, color: '#1677ff' }}>
+        搜索「{report.keyword}」：共搜了 {report.total} 个站点，
+        {report.hit} 个有结果，{report.empty} 个没找到
+        {failedCount > 0 ? `，${failedCount} 个出错` : ''}
+      </Text>
+      {failedCount > 0 && (
+        <Collapse
+          ghost
+          size="small"
+          items={[{
+            key: 'failed',
+            label: <Text type="secondary" style={{ fontSize: 12 }}>查看出错的站点和原因</Text>,
+            children: (
+              <div>
+                {groups.map((g) => (
+                  <div key={g.message} style={{ marginBottom: 10 }}>
+                    <Text strong style={{ fontSize: 13 }}>{g.message}{g.hint ? ` ${g.hint}` : ''}</Text>
+                    <div style={{ color: '#6b7280', fontSize: 12 }}>{g.names.join('、')}</div>
+                  </div>
+                ))}
+                <Button size="small" icon={<ExperimentOutlined />} onClick={onManage}>去站点管理重新测试</Button>
+              </div>
+            ),
+          }]}
+        />
+      )}
+    </div>
+  )
+}
+
 export default function HomeView() {
   const navigate = useNavigate()
   const store = useStore()
   const [searchValue, setSearchValue] = useState('')
 
   useEffect(() => {
-    if (store.bootstrapped && store.sources.length > 0 && store.wallVideos.length === 0 && !store.loading.wall) {
+    if (store.bootstrapped && store.sources.length > 0 && store.wallVideos.length === 0 && !store.loading.wall && !store.wallError) {
       store.loadHome()
     }
   }, [store.bootstrapped, store.sources.length])
@@ -66,8 +115,11 @@ export default function HomeView() {
     [store]
   )
 
-  const { wallVideos, loading, classes, activeClassId, wallTitle, searchProgress, wallMode, searchKeyword, searchHistory, sources, configUrl } = store
+  const { wallVideos, loading, classes, activeClassId, wallTitle, searchProgress, wallMode, searchKeyword, searchHistory, sources, configUrl, wallError, searchReport } = store
   const isSearching = wallMode === 'search'
+  const selected = store.getSelectedSource()
+  // 所有站点都被判定为不可用时，getUsableSources 会退回显示全部，这里额外提示一下原因
+  const allHidden = sources.length > 0 && sources.every((s) => !isUsable(store.getSiteStatus(s)))
 
   const tabItems = [
     { key: '__home__', label: '推荐' },
@@ -77,29 +129,85 @@ export default function HomeView() {
     })),
   ]
 
+  const emptyBlock = () => {
+    if (store.configError && sources.length === 0) {
+      return (
+        <Empty
+          description={
+            <span>
+              配置没有加载成功：{store.configError.message}
+              {store.configError.hint && <><br /><Text type="secondary" style={{ fontSize: 13 }}>{store.configError.hint}</Text></>}
+            </span>
+          }
+          className="empty-card"
+        >
+          <Space wrap>
+            <Button type="primary" icon={<ReloadOutlined />} onClick={() => store.loadConfig(configUrl).catch(() => {})}>
+              重新加载
+            </Button>
+            <Text type="secondary" style={{ fontSize: 13 }}>也可以在上面切换到另一个配置包</Text>
+          </Space>
+        </Empty>
+      )
+    }
+    if (!configUrl && sources.length === 0) {
+      return (
+        <Empty
+          description={<span>还没有加载配置<br /><Text type="secondary" style={{ fontSize: 13 }}>请在上面选择「东篱」或「肥猫」，或在设置里输入配置地址</Text></span>}
+          className="empty-card"
+        />
+      )
+    }
+    if (wallError) {
+      return (
+        <Empty
+          description={
+            <span>
+              「{selected?.name || '这个站点'}」暂时打不开：{wallError.message}
+              {wallError.hint && <><br /><Text type="secondary" style={{ fontSize: 13 }}>{wallError.hint}</Text></>}
+            </span>
+          }
+          className="empty-card"
+        >
+          <Space wrap>
+            <Button icon={<ReloadOutlined />} onClick={() => store.loadHome()}>重试</Button>
+            <Text type="secondary" style={{ fontSize: 13 }}>或在上面换一个站点</Text>
+          </Space>
+        </Empty>
+      )
+    }
+    return (
+      <Empty
+        description={
+          <span>
+            {searchKeyword && isSearching ? `没有找到「${searchKeyword}」` : '这个站点的首页没有内容'}
+            <br />
+            <Text type="secondary" style={{ fontSize: 13 }}>
+              {searchKeyword && isSearching ? '换个关键词，或看看上面的搜索报告里有没有站点出错' : '可以直接搜索片名，或在上面换一个站点'}
+            </Text>
+          </span>
+        }
+        className="empty-card"
+      />
+    )
+  }
+
   return (
-    <motion.div
-      variants={pageVariants}
-      initial="initial"
-      animate="animate"
-      exit="exit"
-      style={{ padding: '24px', maxWidth: 1400, margin: '0 auto' }}
-    >
-      <div
-        style={{
-          background: '#fff',
-          borderRadius: 20,
-          padding: '24px 28px',
-          marginBottom: 24,
-          border: '1px solid #f0f0f0',
-          boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
-        }}
-      >
-        <div style={{ marginBottom: 16 }}>
-          <Title level={3} style={{ margin: 0, fontWeight: 700, color: '#1a1a2e' }}>
-            {wallTitle || '发现'}
+    <motion.div variants={pageVariants} initial="initial" animate="animate" exit="exit" className="page-wrap home-wrap">
+      <div className="panel-card home-card">
+        <SiteBar />
+
+        {allHidden && (
+          <div className="site-bar-warn" style={{ marginBottom: 12 }}>
+            这个配置里的站点测试后都没有读到视频数据，已显示全部站点。可以去「站点」页重新测试。
+          </div>
+        )}
+
+        {(isSearching || wallMode === 'category') && (
+          <Title level={4} style={{ margin: '4px 0 12px', fontWeight: 700 }}>
+            {isSearching ? `搜索：${searchKeyword}` : `${selected?.name || ''} · ${wallTitle}`}
           </Title>
-        </div>
+        )}
 
         <AutoComplete
           value={searchValue}
@@ -118,7 +226,7 @@ export default function HomeView() {
           disabled={searchProgress.active}
         >
           <Input.Search
-            placeholder="搜索视频名称..."
+            placeholder={store.settings.searchScope === 'current' ? `在「${selected?.name || '当前站点'}」里搜索…` : '搜索视频名称（搜索全部可用站点）…'}
             allowClear
             enterButton={<><SearchOutlined /> 搜索</>}
             size="large"
@@ -127,38 +235,16 @@ export default function HomeView() {
         </AutoComplete>
 
         {searchProgress.active && (
-          <div
-            style={{
-              marginTop: 12,
-              padding: '14px 18px',
-              background: '#e6f4ff',
-              borderRadius: 12,
-              border: '1px solid #91caff',
-              display: 'flex',
-              alignItems: 'center',
-              gap: 12,
-            }}
-          >
+          <div className="info-strip info-strip--busy">
             <Spin size="small" />
             <Text style={{ fontWeight: 500 }}>
-              正在搜索 {searchProgress.completed}/{searchProgress.total} 个源...
+              正在搜索 {searchProgress.completed}/{searchProgress.total} 个站点...
             </Text>
           </div>
         )}
 
         {searchProgress.aiProcessing && (
-          <div
-            className="rainbow-border"
-            style={{
-              marginTop: 12,
-              padding: '14px 18px',
-              background: '#fff',
-              borderRadius: 12,
-              display: 'flex',
-              alignItems: 'center',
-              gap: 12,
-            }}
-          >
+          <div className="rainbow-border info-strip" style={{ background: '#fff' }}>
             <RobotOutlined style={{ fontSize: 18, color: '#722ed1' }} />
             <span className="rainbow-text" style={{ fontWeight: 600, fontSize: 14 }}>
               AI 正在分析和合并搜索结果...
@@ -167,17 +253,7 @@ export default function HomeView() {
         )}
 
         {isSearching && !searchProgress.active && (
-          <div
-            style={{
-              marginTop: 12,
-              padding: '10px 16px',
-              background: '#f0f5ff',
-              borderRadius: 10,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-            }}
-          >
+          <div className="info-strip info-strip--done">
             <Text style={{ fontSize: 13, color: '#1677ff' }}>
               搜索 "{searchKeyword}" 的结果 · {wallVideos.length} 个视频
             </Text>
@@ -185,6 +261,10 @@ export default function HomeView() {
               清除搜索
             </Button>
           </div>
+        )}
+
+        {isSearching && !searchProgress.active && (
+          <SearchReport report={searchReport} onManage={() => navigate('/sites')} />
         )}
 
         {!isSearching && (
@@ -197,14 +277,8 @@ export default function HomeView() {
         )}
       </div>
 
-      {loading.wall && wallVideos.length === 0 ? (
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))',
-            gap: 20,
-          }}
-        >
+      {(loading.wall || loading.config) && wallVideos.length === 0 ? (
+        <div className="video-grid">
           {Array.from({ length: 12 }).map((_, i) => (
             <div key={i} style={{ borderRadius: 16, overflow: 'hidden' }}>
               <div className="skeleton-shimmer" style={{ aspectRatio: '2/3', borderRadius: 16 }} />
@@ -215,38 +289,10 @@ export default function HomeView() {
             </div>
           ))}
         </div>
-      ) : !configUrl && sources.length === 0 ? (
-        <Empty
-          description={
-            <span>
-              未配置数据源
-              <br />
-              <Text type="secondary" style={{ fontSize: 13 }}>请在设置中加载 TVBox 配置</Text>
-            </span>
-          }
-          style={{ padding: '80px 0', background: '#fff', borderRadius: 20, border: '1px solid #f0f0f0' }}
-        />
       ) : wallVideos.length === 0 ? (
-        <Empty
-          description={
-            <span>
-              {searchKeyword ? '未找到相关视频' : '暂无内容'}
-              <br />
-              <Text type="secondary" style={{ fontSize: 13 }}>
-                {searchKeyword ? '试试其他关键词' : '请在设置中加载配置'}
-              </Text>
-            </span>
-          }
-          style={{ padding: '80px 0' }}
-        />
+        emptyBlock()
       ) : (
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))',
-            gap: 20,
-          }}
-        >
+        <div className="video-grid">
           {wallVideos.map((video, i) => (
             <VideoCard
               key={`${video.sourceUid}-${video.id}-${i}`}

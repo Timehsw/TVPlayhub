@@ -1,14 +1,25 @@
 import { create } from 'zustand'
 import * as api from '../api'
+import { isAbortError, setConfigReloader } from '../api/client'
 import {
   normalizeList, normalizeClasses, normalizeVideoCard, normalizeDetail,
   buildPlayableUrl, mergeVideosByName, classIdOf,
 } from '../utils'
+import { CUSTOM_PACKAGE_ID, DEFAULT_PACKAGE_ID, packageById, packageForUrl } from '../data/packages'
+import { TEST_KEYWORDS, baselineFor, isUsable, siteId } from '../utils/siteStatus'
 
 const HISTORY_KEY = 'playhub:history'
 const SETTINGS_KEY = 'playhub:settings'
 const CONFIG_HISTORY_KEY = 'playhub:config-history'
 const SEARCH_HISTORY_KEY = 'playhub:search-history'
+const SITE_RESULTS_KEY = 'playhub:site-results:v1'
+const SHOW_ALL_KEY = 'playhub:show-all-sites'
+const TEST_KEYWORDS_KEY = 'playhub:test-keywords'
+const PACKAGE_KEY = 'playhub:packageId'
+const CUSTOM_URL_KEY = 'playhub:customConfigUrl'
+const SELECTED_SITE_PREFIX = 'playhub:selectedSiteId:'
+const SEARCH_TIMEOUT_MS = 25000 // 与服务端单次站点调用的 25 秒上限一致
+const TRANSIENT_CODES = new Set(['UPSTREAM_TIMEOUT', 'BUSY', 'CLIENT_TIMEOUT'])
 const MAX_HISTORY = 120
 const MAX_SEARCH_HISTORY = 20
 const groupLinesCache = new Map()
@@ -41,6 +52,25 @@ function loadLS(key, fallback) {
 
 function saveLS(key, value) {
   try { localStorage.setItem(key, JSON.stringify(value)) } catch {}
+}
+
+// 把任意错误整理成页面可展示的形式
+function errorInfo(err) {
+  return {
+    message: err?.message || '请求失败',
+    hint: err?.hint || '',
+    detail: err?.detail || '',
+    code: err?.code || 'UNKNOWN',
+  }
+}
+
+// 站点测试结果 = 内置基线 + 本地重测结果，取较新的一份
+function resultFor(state, site) {
+  const id = siteId(site)
+  const local = state.siteResults?.[state.packageId]?.[id]
+  const base = baselineFor(state.packageId)[id]
+  if (local && (!base || (local.checkedAt || 0) >= (base.checkedAt || 0))) return { ...local, origin: 'local' }
+  return base ? { ...base, origin: 'baseline' } : null
 }
 
 async function aiMergeVideos(videos, settings, keyword) {
@@ -121,6 +151,17 @@ export const useStore = create((set, get) => ({
   configHistory: loadLS(CONFIG_HISTORY_KEY, []),
   bootstrapped: false,
 
+  packageId: localStorage.getItem(PACKAGE_KEY) || DEFAULT_PACKAGE_ID,
+  siteResults: loadLS(SITE_RESULTS_KEY, {}),
+  showAllSites: loadLS(SHOW_ALL_KEY, false),
+  testKeywords: localStorage.getItem(TEST_KEYWORDS_KEY) || TEST_KEYWORDS,
+  testing: {},
+  testRun: { active: false, total: 0, done: 0, current: '', stopped: false, error: '' },
+  wallError: null,
+  configError: null,
+  detailError: null,
+  searchReport: null,
+
   sources: [],
   selectedSourceUid: '',
 
@@ -160,13 +201,44 @@ export const useStore = create((set, get) => ({
     return get().sources.find((x) => x.uid === get().selectedSourceUid) || get().sources[0] || null
   },
 
+  getSiteResult(site) {
+    return resultFor(get(), site)
+  },
+
+  getSiteStatus(site) {
+    return resultFor(get(), site)?.status || 'untested'
+  },
+
+  // 可用站点：可播放 + 未测试。全部判定为不可用时退回全部，避免出现空白页
+  getUsableSources() {
+    const all = get().sources
+    const usable = all.filter((s) => isUsable(get().getSiteStatus(s)))
+    return usable.length ? usable : all
+  },
+
+  // 站点栏展示的站点：默认只显示可用站点，可一键切换到全部
+  getVisibleSources() {
+    return get().showAllSites ? get().sources : get().getUsableSources()
+  },
+
+  setShowAllSites(value) {
+    set({ showAllSites: value })
+    saveLS(SHOW_ALL_KEY, value)
+  },
+
+  setTestKeywords(value) {
+    set({ testKeywords: value })
+    try { localStorage.setItem(TEST_KEYWORDS_KEY, value) } catch {}
+  },
+
   async bootstrap() {
     try {
       const settings = loadLS(SETTINGS_KEY, {
         searchScope: 'all', liveSourceUrl: '', liveEpgUrl: '',
         aiEnabled: false, aiUrl: '', aiKey: '', aiModel: '',
       })
-      const configUrl = localStorage.getItem('playhub:configUrl') || ''
+      // 第一次打开时默认加载内置的东篱配置，不需要用户先去设置里粘贴地址
+      const configUrl = localStorage.getItem('playhub:configUrl') || packageById(DEFAULT_PACKAGE_ID).url
       const selectedSourceUid = localStorage.getItem('playhub:selectedSourceUid') || ''
       set({ settings, configUrl, selectedSourceUid, bootstrapped: true })
       if (configUrl) {
@@ -183,42 +255,146 @@ export const useStore = create((set, get) => ({
   },
 
   async loadConfig(url) {
-    set((s) => ({ loading: { ...s.loading, config: true } }))
+    set((s) => ({ loading: { ...s.loading, config: true }, wallError: null, configError: null }))
     try {
       const res = await api.loadConfig(url)
       const cfg = res.config || res
       const sites = (cfg.sites || []).filter((s) => s.searchable !== 0)
       const classes = normalizeClasses(cfg)
-
-      const skipApis = new Set(['csp_Config', 'csp_LocalFile', 'csp_YGP', 'csp_Push', 'csp_Market', 'csp_Douban'])
-      const prevUid = get().selectedSourceUid
-      let selectedUid = ''
-      if (prevUid) {
-        const prev = sites.find((s) => s.uid === prevUid)
-        if (prev && !skipApis.has(prev.api)) selectedUid = prevUid
-      }
-      if (!selectedUid) {
-        const rec = sites.find((s) => s.searchable !== 0 && !skipApis.has(s.api)) || sites[0]
-        selectedUid = rec?.uid || ''
-      }
+      const pkg = packageForUrl(url)
+      const packageId = pkg ? pkg.id : CUSTOM_PACKAGE_ID
 
       set({
-        configUrl: url, config: cfg, sources: sites, selectedSourceUid: selectedUid,
+        configUrl: url, config: cfg, sources: sites, packageId,
         classes: classes.length ? classes : get().classes,
-        activeClassId: '', searchCache: null, bootstrapped: true,
+        activeClassId: '', searchCache: null, searchReport: null, bootstrapped: true,
         history: loadLS(configHistoryKey(url), []),
       })
       localStorage.setItem('playhub:configUrl', url)
+      localStorage.setItem(PACKAGE_KEY, packageId)
+      if (!pkg) localStorage.setItem(CUSTOM_URL_KEY, url)
+
+      // 选站点：优先上次用过的（按稳定标识，不受序号变化影响），其次第一个可播放的站点
+      const skipApis = new Set(['csp_Config', 'csp_LocalFile', 'csp_YGP', 'csp_Push', 'csp_Market', 'csp_Douban'])
+      const candidates = sites.filter((s) => !skipApis.has(s.api))
+      const statusOf = (s) => get().getSiteStatus(s)
+      const savedId = localStorage.getItem(SELECTED_SITE_PREFIX + packageId)
+      const chosen =
+        candidates.find((s) => siteId(s) === savedId && (get().showAllSites || isUsable(statusOf(s)))) ||
+        candidates.find((s) => statusOf(s) === 'playable') ||
+        candidates.find((s) => isUsable(statusOf(s))) ||
+        candidates[0] || sites[0]
+      const selectedUid = chosen?.uid || ''
+
+      set({ selectedSourceUid: selectedUid })
       localStorage.setItem('playhub:selectedSourceUid', selectedUid)
+      if (chosen) localStorage.setItem(SELECTED_SITE_PREFIX + packageId, siteId(chosen))
       get().addConfigHistory(url)
 
       if (selectedUid) await get().loadHome()
     } catch (err) {
       console.error('loadConfig error:', err)
+      // 配置加载失败时，把真实原因告诉用户（而不是显示一个空的站点首页）
+      // 已经有可用的站点时保持原样（切换失败不应清空当前内容），错误由调用方弹窗提示
+      set({ configError: errorInfo(err) })
       throw err
     } finally {
       set((s) => ({ loading: { ...s.loading, config: false } }))
     }
+  },
+
+  // 切换内置配置包（东篱 / 肥猫 / 自定义）。自定义但还没有地址时返回 'need-url'，由界面引导去设置里填写
+  async selectPackage(id) {
+    if (get().testRun.active) return false
+    if (id === CUSTOM_PACKAGE_ID) {
+      const saved = localStorage.getItem(CUSTOM_URL_KEY)
+      if (!saved) return 'need-url'
+      await get().loadConfig(saved)
+      return true
+    }
+    const pkg = packageById(id)
+    if (!pkg) return false
+    if (get().packageId === id && get().sources.length) return true
+    await get().loadConfig(pkg.url)
+    return true
+  },
+
+  recordSiteResult(site, result) {
+    const entry = { ...result, checkedAt: result.checkedAt || Date.now() }
+    set((s) => {
+      const next = { ...s.siteResults, [s.packageId]: { ...(s.siteResults[s.packageId] || {}), [siteId(site)]: entry } }
+      saveLS(SITE_RESULTS_KEY, next)
+      return { siteResults: next }
+    })
+  },
+
+  // 只清掉本机重测的结果，恢复到随版本内置的测试结果
+  clearLocalResults() {
+    const next = { ...get().siteResults }
+    delete next[get().packageId]
+    set({ siteResults: next })
+    saveLS(SITE_RESULTS_KEY, next)
+  },
+
+  async testSite(uid) {
+    const site = get().sources.find((s) => s.uid === uid)
+    if (!site || get().testing[uid]) return null
+    set((s) => ({ testing: { ...s.testing, [uid]: true } }))
+    try {
+      let result = await api.probeSite(uid, get().testKeywords)
+      // 超时、服务繁忙多半是网络波动或前一个站点占着线程，不能据此断定站点不可用，自动再测一次
+      if (result.status === 'error' && TRANSIENT_CODES.has(result.code)) {
+        await new Promise((resolve) => setTimeout(resolve, 2000))
+        result = await api.probeSite(uid, get().testKeywords)
+      }
+      get().recordSiteResult(site, result)
+      return result
+    } catch (err) {
+      // 连不上服务时不把站点标成出错，免得一次断网把所有结果都冲掉
+      if (err.code === 'NETWORK') throw err
+      const result = {
+        status: 'error', stage: 'search', code: err.code || 'UNKNOWN',
+        reason: err.message || '测试失败', hint: err.hint || '', detail: err.detail || '',
+        checkedAt: Date.now(),
+      }
+      get().recordSiteResult(site, result)
+      return result
+    } finally {
+      set((s) => {
+        const testing = { ...s.testing }
+        delete testing[uid]
+        return { testing }
+      })
+    }
+  },
+
+  // 一键测试当前配置包里的全部站点（并发 2，避免把服务端的爬虫线程池打满）
+  async testAll({ onlyUntested = false } = {}) {
+    if (get().testRun.active) return
+    const targets = get().sources.filter((s) => !onlyUntested || get().getSiteStatus(s) === 'untested')
+    if (!targets.length) return
+    set({ testRun: { active: true, total: targets.length, done: 0, current: '', stopped: false, error: '' } })
+
+    const queue = [...targets]
+    let fatal = ''
+    const worker = async () => {
+      while (queue.length && !get().testRun.stopped && !fatal) {
+        const site = queue.shift()
+        set((s) => ({ testRun: { ...s.testRun, current: site.name } }))
+        try {
+          await get().testSite(site.uid)
+        } catch (err) {
+          fatal = err.message || '连接中断'
+        }
+        set((s) => ({ testRun: { ...s.testRun, done: s.testRun.done + 1 } }))
+      }
+    }
+    await Promise.all([worker(), worker()])
+    set((s) => ({ testRun: { ...s.testRun, active: false, current: '', error: fatal } }))
+  },
+
+  cancelTestAll() {
+    set((s) => ({ testRun: { ...s.testRun, stopped: true } }))
   },
 
   addConfigHistory(url) {
@@ -255,8 +431,10 @@ export const useStore = create((set, get) => ({
   },
 
   async selectSource(uid) {
-    set({ selectedSourceUid: uid, searchCache: null, wallVideos: [], wallMode: 'home' })
+    set({ selectedSourceUid: uid, searchCache: null, searchReport: null, wallError: null, wallVideos: [], wallMode: 'home', classes: [], activeClassId: '' })
     localStorage.setItem('playhub:selectedSourceUid', uid)
+    const site = get().sources.find((s) => s.uid === uid)
+    if (site) localStorage.setItem(SELECTED_SITE_PREFIX + get().packageId, siteId(site))
     await get().loadHome()
   },
 
@@ -266,7 +444,7 @@ export const useStore = create((set, get) => ({
       set({ wallVideos: [], loading: { ...get().loading, wall: false } })
       return
     }
-    set((s) => ({ loading: { ...s.loading, wall: true }, wallMode: 'home', wallTitle: source.name, searchCache: null }))
+    set((s) => ({ loading: { ...s.loading, wall: true }, wallMode: 'home', wallTitle: source.name, searchCache: null, wallError: null }))
     try {
       const payload = await api.sourceHome(source.uid)
       const classes = normalizeClasses(payload)
@@ -276,7 +454,7 @@ export const useStore = create((set, get) => ({
       if (!list.length && classes.length) await get().loadCategory(classIdOf(classes[0]))
     } catch (err) {
       console.error('loadHome error:', err)
-      set({ wallVideos: [] })
+      set({ wallVideos: [], wallError: errorInfo(err) })
     } finally {
       set((s) => ({ loading: { ...s.loading, wall: false } }))
     }
@@ -285,7 +463,7 @@ export const useStore = create((set, get) => ({
   async loadCategory(tid, page = 1) {
     const source = get().getSelectedSource()
     if (!source) return
-    set((s) => ({ loading: { ...s.loading, wall: true }, wallMode: 'category', activeClassId: tid, wallTitle: get().classes.find((c) => classIdOf(c) === tid)?.type_name || tid }))
+    set((s) => ({ wallError: null, loading: { ...s.loading, wall: true }, wallMode: 'category', activeClassId: tid, wallTitle: get().classes.find((c) => classIdOf(c) === tid)?.type_name || tid }))
     try {
       const payload = await api.sourceCategory(source.uid, tid, page)
       const list = normalizeList(payload).map((v) => normalizeVideoCard(v, source))
@@ -295,6 +473,7 @@ export const useStore = create((set, get) => ({
       })
     } catch (err) {
       console.error('loadCategory error:', err)
+      set({ wallError: errorInfo(err) })
     } finally {
       set((s) => ({ loading: { ...s.loading, wall: false } }))
     }
@@ -313,28 +492,35 @@ export const useStore = create((set, get) => ({
 
     set({
       wallMode: 'search', searchKeyword: kw, wallTitle: `搜索: ${kw}`,
-      wallVideos: [], searchCache: null,
+      wallVideos: [], searchCache: null, searchReport: null, wallError: null,
       searchProgress: { active: true, total: 0, completed: 0, aiProcessing: false },
       loading: { ...get().loading, wall: true },
     })
 
+    // 「全部」只搜可用站点（可播放 + 未测试），不再把已知失效的站点拖进来
     const targetSources = scope === 'current'
       ? [get().getSelectedSource()].filter(Boolean)
-      : get().sources.filter((s) => s.searchable !== 0)
+      : get().getUsableSources()
 
     const total = targetSources.length
     set((s) => ({ searchProgress: { ...s.searchProgress, total } }))
 
+    const report = { keyword: kw, total, hit: 0, empty: 0, failed: [] }
+
+    // 返回 { cards, error }：站点出错不再被悄悄吞掉，而是记录原因，搜索结束后给用户看
     const searchWithTimeout = async (src) => {
       const controller = new AbortController()
-      const timeout = setTimeout(() => controller.abort(), 5000)
+      const timeout = setTimeout(() => controller.abort(), SEARCH_TIMEOUT_MS)
       try {
         const payload = await api.sourceSearch(src.uid, kw, false, { signal: controller.signal })
         clearTimeout(timeout)
-        return normalizeList(payload).map((v) => normalizeVideoCard(v, src))
-      } catch {
+        return { cards: normalizeList(payload).map((v) => normalizeVideoCard(v, src)) }
+      } catch (err) {
         clearTimeout(timeout)
-        return []
+        if (isAbortError(err)) {
+          return { cards: [], error: { message: `站点响应超过 ${SEARCH_TIMEOUT_MS / 1000} 秒，已跳过。`, hint: '可能是站点较慢或已失效。', code: 'UPSTREAM_TIMEOUT' } }
+        }
+        return { cards: [], error: err }
       }
     }
 
@@ -400,7 +586,10 @@ export const useStore = create((set, get) => ({
       while (queue.length > 0) {
         const src = queue.shift()
         if (!src) break
-        const cards = await searchWithTimeout(src)
+        const { cards, error } = await searchWithTimeout(src)
+        if (error) report.failed.push({ uid: src.uid, name: src.name, message: error.message || '搜索失败', hint: error.hint || '', code: error.code || '' })
+        else if (cards.length) report.hit++
+        else report.empty++
         allCards.push(...cards)
         completed++
         if (!useAI) {
@@ -432,7 +621,7 @@ export const useStore = create((set, get) => ({
         set({
           wallVideos: finalVideos,
           searchCache: { keyword: kw, videos: finalVideos },
-          searchProgress: { active: false, total, completed, aiProcessing: false },
+          searchReport: report, searchProgress: { active: false, total, completed, aiProcessing: false },
           loading: { ...get().loading, wall: false },
         })
       } catch (err) {
@@ -440,14 +629,14 @@ export const useStore = create((set, get) => ({
         set({
           wallVideos: allCards,
           searchCache: { keyword: kw, videos: allCards },
-          searchProgress: { active: false, total, completed, aiProcessing: false },
+          searchReport: report, searchProgress: { active: false, total, completed, aiProcessing: false },
           loading: { ...get().loading, wall: false },
         })
       }
     } else {
       set({
         searchCache: { keyword: kw, videos: allCards },
-        searchProgress: { active: false, total, completed, aiProcessing: false },
+        searchReport: report, searchProgress: { active: false, total, completed, aiProcessing: false },
         loading: { ...get().loading, wall: false },
       })
     }
@@ -460,15 +649,17 @@ export const useStore = create((set, get) => ({
       return get().detailCache[cacheKey]
     }
     set((s) => ({ loading: { ...s.loading, detail: true } }))
+    set({ detailError: null })
     try {
       const payload = await api.sourceDetail(sourceUid, vodId)
       const source = get().sources.find((s) => s.uid === sourceUid)
       const detail = normalizeDetail(payload, source)
-      if (!detail) throw new Error('详情数据为空')
+      if (!detail) throw new Error('站点没有返回这部影片的详情，可能已下架或站点已失效。')
       set((s) => ({ currentDetail: detail, detailCache: { ...s.detailCache, [cacheKey]: detail } }))
       return detail
     } catch (err) {
       console.error('ensureDetail error:', err)
+      set({ detailError: errorInfo(err) })
       return null
     } finally {
       set((s) => ({ loading: { ...s.loading, detail: false } }))
@@ -633,14 +824,17 @@ export const useStore = create((set, get) => ({
       try {
         const playPayload = await api.sourcePlay(sourceUid, flagName, episode.id || episode.url)
         playUrl = buildPlayableUrl(playPayload, episode.id || episode.url)
-      } catch {}
+      } catch (err) {
+        // 剧集本身就是直链时可以直接播；否则把原因告诉用户，而不是跳到一个必然失败的播放页
+        if (!/^https?:\/\//i.test(String(playUrl || ''))) throw err
+      }
       const playback = { sourceUid, vodId, title: detail.name, poster: detail.pic, flagName, episodeIndex, episodeName: episode.name, url: playUrl }
       set({ currentPlayback: playback })
       get().upsertHistory(playback)
       return playback
     } catch (err) {
       console.error('playEpisode error:', err)
-      return null
+      throw err
     } finally {
       set((s) => ({ loading: { ...s.loading, player: false } }))
     }
@@ -778,3 +972,9 @@ export const useStore = create((set, get) => ({
     saveLS(SETTINGS_KEY, next)
   },
 }))
+
+// 服务端会话里的配置丢失时（比如服务重启），接口层会调用它重新加载当前配置，然后自动重试原请求
+setConfigReloader(() => {
+  const state = useStore.getState()
+  return state.configUrl ? state.loadConfig(state.configUrl) : Promise.reject(new Error('没有可重新加载的配置'))
+})

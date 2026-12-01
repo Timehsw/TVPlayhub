@@ -5,19 +5,24 @@ import {
   HistoryOutlined,
   VideoCameraOutlined,
   SettingOutlined,
-  PlayCircleOutlined,
   MenuFoldOutlined,
   MenuUnfoldOutlined,
+  ExperimentOutlined,
 } from '@ant-design/icons'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useStore } from '../stores/useStore'
 import SettingsDrawer from './SettingsDrawer'
 
 const { Sider, Content, Header } = Layout
-const { Text } = Typography
+const { Text, Title } = Typography
+
+const FOOT_SETTINGS = '__settings__'
+const FOOT_TOGGLE = '__toggle_nav__'
+const NAV_COLLAPSED_KEY = 'playhub:navCollapsed'
 
 const navItems = [
   { key: '/', icon: <HomeOutlined />, label: '首页' },
+  { key: '/sites', icon: <ExperimentOutlined />, label: '站点' },
   { key: '/history', icon: <HistoryOutlined />, label: '历史' },
   { key: '/live', icon: <VideoCameraOutlined />, label: '直播' },
 ]
@@ -27,10 +32,43 @@ export default function AppLayout({ children }) {
   const location = useLocation()
   const bootstrap = useStore((s) => s.bootstrap)
   const history = useStore((s) => s.history)
-  const [collapsed, setCollapsed] = useState(false)
+  // 导航栏折叠状态记在本机，刷新后保持
+  const [collapsed, setCollapsed] = useState(() => localStorage.getItem(NAV_COLLAPSED_KEY) === '1')
+  const toggleCollapsed = () => {
+    setCollapsed((prev) => {
+      try { localStorage.setItem(NAV_COLLAPSED_KEY, prev ? '0' : '1') } catch {}
+      return !prev
+    })
+  }
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [mobile, setMobile] = useState(window.innerWidth < 768)
   const [error, setError] = useState(null)
+
+  const footItems = [
+    {
+      key: '/history',
+      icon: <HistoryOutlined />,
+      label: (
+        <span>
+          观看记录
+          {history.length > 0 && <span className="nav-badge">{history.length}</span>}
+        </span>
+      ),
+    },
+    { key: FOOT_SETTINGS, icon: <SettingOutlined />, label: '设置' },
+    // 折叠 / 展开导航放在设置下面，和其它菜单项样式一致
+    {
+      key: FOOT_TOGGLE,
+      icon: collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />,
+      label: collapsed ? '展开导航' : '收起导航',
+    },
+  ]
+
+  const onFootClick = ({ key }) => {
+    if (key === FOOT_SETTINGS) setSettingsOpen(true)
+    else if (key === FOOT_TOGGLE) toggleCollapsed()
+    else navigate(key)
+  }
 
   useEffect(() => {
     bootstrap().catch((err) => {
@@ -43,6 +81,13 @@ export default function AppLayout({ children }) {
     const onResize = () => setMobile(window.innerWidth < 768)
     window.addEventListener('resize', onResize)
     return () => window.removeEventListener('resize', onResize)
+  }, [])
+
+  // 站点栏等位置需要引导用户去设置里填写自定义配置地址
+  useEffect(() => {
+    const open = () => setSettingsOpen(true)
+    window.addEventListener('playhub:open-settings', open)
+    return () => window.removeEventListener('playhub:open-settings', open)
   }, [])
 
   const isPlayerPage = location.pathname === '/player'
@@ -74,55 +119,22 @@ export default function AppLayout({ children }) {
     <Layout style={{ minHeight: '100vh' }}>
       {!mobile && (
         <Sider
+          className="app-sider"
           width={220}
           collapsedWidth={72}
           collapsed={collapsed}
-          style={{
-            background: '#fff',
-            borderRight: '1px solid #f0f0f0',
-            position: 'fixed',
-            left: 0,
-            top: 0,
-            bottom: 0,
-            zIndex: 100,
-            display: 'flex',
-            flexDirection: 'column',
-          }}
+          style={{ position: 'fixed', left: 0, top: 0, bottom: 0, zIndex: 100 }}
         >
           <div
-            style={{
-              padding: collapsed ? '20px 12px' : '20px 20px',
-              borderBottom: '1px solid #f0f0f0',
-              display: 'flex',
-              alignItems: 'center',
-              gap: 12,
-              cursor: 'pointer',
-              transition: 'all 0.25s ease',
-            }}
+            className="app-sider-brand"
+            style={{ padding: collapsed ? '20px 18px' : '20px 20px' }}
             onClick={() => navigate('/')}
           >
-            <div
-              style={{
-                width: 36,
-                height: 36,
-                borderRadius: 10,
-                background: 'linear-gradient(135deg, #1677ff, #4096ff)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexShrink: 0,
-              }}
-            >
-              <PlayCircleOutlined style={{ color: '#fff', fontSize: 20 }} />
-            </div>
-            {!collapsed && (
-              <Text strong style={{ fontSize: 18, color: '#1a1a2e', letterSpacing: -0.5 }}>
-                PlayHub
-              </Text>
-            )}
+            <img src="/tvplayhub.svg" alt="TVPlayhub" width={36} height={36} className="app-logo" />
+            {!collapsed && <span className="app-sider-title">TVPlayhub</span>}
           </div>
 
-          <div style={{ flex: 1, padding: '12px 8px' }}>
+          <div className="app-sider-nav">
             <Menu
               mode="inline"
               selectedKeys={[location.pathname]}
@@ -132,41 +144,15 @@ export default function AppLayout({ children }) {
             />
           </div>
 
-          <div style={{ padding: '12px 8px', borderTop: '1px solid #f0f0f0' }}>
-            <Space direction="vertical" style={{ width: '100%' }} size={4}>
-              <Button
-                type="text"
-                icon={<HistoryOutlined />}
-                block
-                onClick={() => navigate('/history')}
-                style={{ textAlign: collapsed ? 'center' : 'left', position: 'relative' }}
-              >
-                {!collapsed && '观看记录'}
-                {history.length > 0 && (
-                  <span style={{
-                    marginLeft: 8,
-                    background: '#1677ff',
-                    color: '#fff',
-                    borderRadius: 10,
-                    padding: '0 6px',
-                    fontSize: 11,
-                    lineHeight: '18px',
-                    display: 'inline-block',
-                  }}>
-                    {history.length}
-                  </span>
-                )}
-              </Button>
-              <Button
-                type="text"
-                icon={<SettingOutlined />}
-                block
-                onClick={() => setSettingsOpen(true)}
-                style={{ textAlign: collapsed ? 'center' : 'left' }}
-              >
-                {!collapsed && '设置'}
-              </Button>
-            </Space>
+          {/* 底部两项和上面的导航用同一个 Menu 组件，图标、文字、悬停样式自然对齐 */}
+          <div className="app-sider-foot">
+            <Menu
+              mode="inline"
+              selectable={false}
+              items={footItems}
+              onClick={onFootClick}
+              style={{ border: 'none', background: 'transparent' }}
+            />
           </div>
         </Sider>
       )}
@@ -188,20 +174,8 @@ export default function AppLayout({ children }) {
             }}
           >
             <Space>
-              <div
-                style={{
-                  width: 32,
-                  height: 32,
-                  borderRadius: 8,
-                  background: 'linear-gradient(135deg, #1677ff, #4096ff)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <PlayCircleOutlined style={{ color: '#fff', fontSize: 18 }} />
-              </div>
-              <Text strong style={{ fontSize: 16 }}>PlayHub</Text>
+              <img src="/tvplayhub.svg" alt="TVPlayhub" width={32} height={32} className="app-logo" />
+              <Text strong style={{ fontSize: 16 }}>TVPlayhub</Text>
             </Space>
             <Space>
               <Button type="text" icon={<SettingOutlined />} onClick={() => setSettingsOpen(true)} />
@@ -209,33 +183,7 @@ export default function AppLayout({ children }) {
           </Header>
         )}
 
-        {!mobile && (
-          <div
-            style={{
-              position: 'fixed',
-              left: collapsed ? 72 : 220,
-              top: 12,
-              zIndex: 101,
-              transition: 'left 0.25s ease',
-            }}
-          >
-            <Button
-              type="text"
-              icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
-              onClick={() => setCollapsed(!collapsed)}
-              style={{
-                width: 28,
-                height: 28,
-                borderRadius: 8,
-                background: '#fff',
-                border: '1px solid #f0f0f0',
-                boxShadow: '0 1px 3px rgba(0,0,0,0.06)',
-              }}
-            />
-          </div>
-        )}
-
-        <Content style={{ minHeight: '100vh' }}>
+        <Content style={{ minHeight: '100vh', paddingBottom: mobile ? 76 : 0 }}>
           {children}
         </Content>
 

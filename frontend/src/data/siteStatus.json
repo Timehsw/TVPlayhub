@@ -1,0 +1,1605 @@
+{
+ "generatedAt": 1796114652466,
+ "keywords": "仙逆、庆余年",
+ "packages": {
+  "dongli": {
+   "山楂影视": {
+    "status": "error",
+    "stage": "search",
+    "code": "SCRIPT_FAILED",
+    "reason": "站点脚本运行出错。",
+    "hint": "该站点可能已失效，或脚本与当前服务不兼容。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 101,
+    "checkedAt": 1796113281450,
+    "detail": "PY Spider failed: action=search, api=https://chigua.eu.org/py/山楂影视.py, exitCode=1, Traceback (most recent call last): File \"/home/hushiwei/some_code/TVPlayhub/scripts/py_spider_runner.py\", line 130, in <module> main() File \"/home/hushiwei/some_code/TVPlayhub/scripts/py_spider_runner.py\", line 76, in"
+   },
+   "瓜子影视": {
+    "status": "error",
+    "stage": "search",
+    "code": "SCRIPT_FAILED",
+    "reason": "站点脚本运行出错。",
+    "hint": "该站点可能已失效，或脚本与当前服务不兼容。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 57,
+    "checkedAt": 1796113284616,
+    "detail": "PY Spider failed: action=search, api=https://chigua.eu.org/py/瓜子影视.py, exitCode=1, Traceback (most recent call last): File \"/home/hushiwei/some_code/TVPlayhub/scripts/py_spider_runner.py\", line 130, in <module> main() File \"/home/hushiwei/some_code/TVPlayhub/scripts/py_spider_runner.py\", line 76, in"
+   },
+   "金牌影视": {
+    "status": "no_result",
+    "stage": "search",
+    "code": "NO_RESULT",
+    "reason": "测试片名（仙逆、庆余年）都没有搜到影片。",
+    "hint": "站点可能没有这些影片，也可能已失效。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 6706,
+    "checkedAt": 1796113287729
+   },
+   "Xb6v": {
+    "status": "error",
+    "stage": "search",
+    "code": "SPIDER_RUNTIME",
+    "reason": "该站点的插件依赖 Android 环境，服务端无法运行。",
+    "hint": "这类站点已被自动归为不可用，不影响其他站点。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 640,
+    "checkedAt": 1796113294443,
+    "detail": "Spider 调用失败: Index 1 out of bounds for length 1"
+   },
+   "热播影视": {
+    "status": "playable",
+    "stage": "media",
+    "reason": "已验证：能搜索、选集，并读到了视频数据。",
+    "keyword": "仙逆",
+    "keywords": "仙逆、庆余年",
+    "title": "仙逆",
+    "flag": "线路三 (勿信广告)",
+    "episode": "1",
+    "elapsedMs": 6843,
+    "checkedAt": 1796111793125,
+    "media": {
+     "type": "hls",
+     "cors": true
+    },
+    "tried": [
+     {
+      "flag": "线路二 (点击换线)",
+      "episode": "1",
+      "ok": false,
+      "reason": "播放地址返回的内容不是视频（类型：application/json; charset=utf-8）。"
+     },
+     {
+      "flag": "线路三 (勿信广告)",
+      "episode": "1",
+      "ok": true,
+      "reason": "读到视频数据"
+     }
+    ]
+   },
+   "wogg": {
+    "status": "error",
+    "stage": "search",
+    "code": "SPIDER_FAILED",
+    "reason": "站点插件执行出错。",
+    "hint": "该站点可能已失效，可稍后重试。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 15574,
+    "checkedAt": 1796113298459,
+    "detail": "Spider 调用失败: Illegal class modifiers in class com/github/catvod/spider/merge/oOOOo00/o0o0o00: 0x419"
+   },
+   "木偶": {
+    "status": "error",
+    "stage": "search",
+    "code": "SPIDER_FAILED",
+    "reason": "站点插件执行出错。",
+    "hint": "该站点可能已失效，可稍后重试。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 22220,
+    "checkedAt": 1796113317903,
+    "detail": "Spider 调用失败: Illegal class modifiers in class com/github/catvod/spider/merge/oOOOo00/o0o0o00: 0x419"
+   },
+   "jianpian": {
+    "status": "no_stream",
+    "stage": "media",
+    "code": "NO_STREAM",
+    "reason": "连接视频服务器超时。",
+    "keyword": "仙逆",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 70891,
+    "checkedAt": 1796113343840,
+    "detail": "https://mv.gzlcl.com/api/v2/vip/normal/708774/index.m3u8",
+    "tried": [
+     {
+      "flag": "VIP线路",
+      "episode": "第1集",
+      "ok": false,
+      "reason": "连接视频服务器超时。"
+     }
+    ]
+   },
+   "蜡笔": {
+    "status": "error",
+    "stage": "search",
+    "code": "SPIDER_FAILED",
+    "reason": "站点插件执行出错。",
+    "hint": "该站点可能已失效，可稍后重试。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 56169,
+    "checkedAt": 1796113414741,
+    "detail": "Spider 调用失败: Illegal class modifiers in class com/github/catvod/spider/merge/oOOOo00/o0o0o00: 0x419"
+   },
+   "多多": {
+    "status": "error",
+    "stage": "search",
+    "code": "SPIDER_FAILED",
+    "reason": "站点插件执行出错。",
+    "hint": "该站点可能已失效，可稍后重试。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 29501,
+    "checkedAt": 1796113484940,
+    "detail": "Spider 调用失败: Illegal class modifiers in class com/github/catvod/spider/merge/oOOOo00/o0o0o00: 0x419"
+   },
+   "至臻": {
+    "status": "error",
+    "stage": "search",
+    "code": "UPSTREAM_TIMEOUT",
+    "reason": "站点响应超时。",
+    "hint": "可能是站点本身较慢或已失效，可稍后重试。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 57022,
+    "checkedAt": 1796113517986,
+    "detail": "Spider 调用失败: Spider 调用超时(25s): 💗｜至臻｜网盘 / search"
+   },
+   "欧哥": {
+    "status": "error",
+    "stage": "search",
+    "code": "SPIDER_FAILED",
+    "reason": "站点插件执行出错。",
+    "hint": "该站点可能已失效，可稍后重试。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 39310,
+    "checkedAt": 1796113606443,
+    "detail": "Spider 调用失败: Illegal class modifiers in class com/github/catvod/spider/merge/oOOOo00/o0o0o00: 0x419"
+   },
+   "虎斑": {
+    "status": "error",
+    "stage": "search",
+    "code": "SPIDER_FAILED",
+    "reason": "站点插件执行出错。",
+    "hint": "该站点可能已失效，可稍后重试。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 15600,
+    "checkedAt": 1796113649248,
+    "detail": "Spider 调用失败: Illegal class modifiers in class com/github/catvod/spider/merge/oOOOo00/o0o0o00: 0x419"
+   },
+   "老张": {
+    "status": "error",
+    "stage": "search",
+    "code": "SPIDER_FAILED",
+    "reason": "站点插件执行出错。",
+    "hint": "该站点可能已失效，可稍后重试。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 23422,
+    "checkedAt": 1796113668173,
+    "detail": "Spider 调用失败: Illegal class modifiers in class com/github/catvod/spider/merge/oOOOo00/o0o0o00: 0x419"
+   },
+   "二小": {
+    "status": "error",
+    "stage": "search",
+    "code": "SPIDER_FAILED",
+    "reason": "站点插件执行出错。",
+    "hint": "该站点可能已失效，可稍后重试。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 46140,
+    "checkedAt": 1796113696431,
+    "detail": "Spider 调用失败: Illegal class modifiers in class com/github/catvod/spider/merge/oOOOo00/o0o0o00: 0x419"
+   },
+   "Libvio": {
+    "status": "error",
+    "stage": "search",
+    "code": "SPIDER_FAILED",
+    "reason": "站点插件执行出错。",
+    "hint": "该站点可能已失效，可稍后重试。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 5873,
+    "checkedAt": 1796113746642,
+    "detail": "Spider 调用失败: Illegal class modifiers in class com/github/catvod/spider/merge/oOOOo00/o0o0o00: 0x419"
+   },
+   "KuaKeS": {
+    "status": "error",
+    "stage": "search",
+    "code": "SPIDER_FAILED",
+    "reason": "站点插件执行出错。",
+    "hint": "该站点可能已失效，可稍后重试。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 12827,
+    "checkedAt": 1796113760886,
+    "detail": "Spider 调用失败: Illegal class modifiers in class com/github/catvod/spider/merge/oOOOo00/o0o0o00: 0x419"
+   },
+   "小飒": {
+    "status": "error",
+    "stage": "search",
+    "code": "SPIDER_FAILED",
+    "reason": "站点插件执行出错。",
+    "hint": "该站点可能已失效，可稍后重试。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 22867,
+    "checkedAt": 1796113776813,
+    "detail": "Spider 调用失败: Illegal class modifiers in class com/github/catvod/spider/merge/oOOOo00/o0o0o00: 0x419"
+   },
+   "人人": {
+    "status": "error",
+    "stage": "search",
+    "code": "UPSTREAM_TIMEOUT",
+    "reason": "站点响应超时。",
+    "hint": "可能是站点本身较慢或已失效，可稍后重试。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 31964,
+    "checkedAt": 1796113804513,
+    "detail": "Spider 调用超时(25s): 💗｜人人｜网盘 / search"
+   },
+   "KuaiShou": {
+    "status": "no_result",
+    "stage": "search",
+    "code": "NO_RESULT",
+    "reason": "测试片名（仙逆、庆余年）都没有搜到影片。",
+    "hint": "站点可能没有这些影片，也可能已失效。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 5,
+    "checkedAt": 1796113846140
+   },
+   "哔哩直播py": {
+    "status": "error",
+    "stage": "search",
+    "code": "SCRIPT_FAILED",
+    "reason": "站点脚本运行出错。",
+    "hint": "该站点可能已失效，或脚本与当前服务不兼容。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 53,
+    "checkedAt": 1796113846151,
+    "detail": "PY Spider failed: action=search, api=https://chigua.eu.org/py/哔哩直播.py, exitCode=1, Traceback (most recent call last): File \"/home/hushiwei/some_code/TVPlayhub/scripts/py_spider_runner.py\", line 130, in <module> main() File \"/home/hushiwei/some_code/TVPlayhub/scripts/py_spider_runner.py\", line 76, in"
+   },
+   "网络直播": {
+    "status": "error",
+    "stage": "search",
+    "code": "SCRIPT_FAILED",
+    "reason": "站点脚本运行出错。",
+    "hint": "该站点可能已失效，或脚本与当前服务不兼容。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 152,
+    "checkedAt": 1796113849250,
+    "detail": "PY Spider failed: action=search, api=https://chigua.eu.org/py/网络直播.py, exitCode=1, Traceback (most recent call last): File \"/home/hushiwei/some_code/TVPlayhub/scripts/py_spider_runner.py\", line 130, in <module> main() File \"/home/hushiwei/some_code/TVPlayhub/scripts/py_spider_runner.py\", line 76, in"
+   },
+   "FourKZn": {
+    "status": "error",
+    "stage": "search",
+    "code": "SPIDER_FAILED",
+    "reason": "站点插件执行出错。",
+    "hint": "该站点可能已失效，可稍后重试。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 19702,
+    "checkedAt": 1796113852555,
+    "detail": "Spider 调用失败: Illegal class modifiers in class com/github/catvod/spider/merge/oOOOo00/o0o0o00: 0x419"
+   },
+   "腾腾视频": {
+    "status": "no_stream",
+    "stage": "media",
+    "code": "NO_STREAM",
+    "reason": "播放地址返回的是网页，不是视频文件。这类线路需要解析接口提取真实地址，当前版本暂不支持。",
+    "keyword": "庆余年",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 71170,
+    "checkedAt": 1796113878393,
+    "detail": "https://v.qq.com/x/cover/rjae621myqca41h/i0032qxbi2v.html",
+    "tried": [
+     {
+      "flag": "",
+      "episode": "",
+      "ok": false,
+      "reason": "站点响应超时。"
+     },
+     {
+      "flag": "正片",
+      "episode": "仙逆速览版_01",
+      "ok": false,
+      "reason": "连接视频服务器超时。"
+     },
+     {
+      "flag": "正片",
+      "episode": "庆余年_01",
+      "ok": false,
+      "reason": "播放地址返回的是网页，不是视频文件。这类线路需要解析接口提取真实地址，当前版本暂不支持。"
+     }
+    ]
+   },
+   "果果视频": {
+    "status": "error",
+    "stage": "search",
+    "code": "SCRIPT_FAILED",
+    "reason": "站点脚本运行出错。",
+    "hint": "该站点可能已失效，或脚本与当前服务不兼容。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 6151,
+    "checkedAt": 1796113949570,
+    "detail": "JS Spider failed: action=search, api=https://chigua.eu.org/js/online/drpy2.min.js, exitCode=1, <anonymous_script>:7 json.data.contents.forEach(function(data) { ^ TypeError: Cannot read properties of undefined (reading 'forEach') at eval (eval at searchParse (file:///home/hushiwei/some_code/TVPlayhub"
+   },
+   "酷酷视频": {
+    "status": "no_stream",
+    "stage": "media",
+    "code": "NO_STREAM",
+    "reason": "播放地址返回的是网页，不是视频文件。这类线路需要解析接口提取真实地址，当前版本暂不支持。",
+    "keyword": "仙逆",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 33750,
+    "checkedAt": 1796113966835,
+    "detail": "https://v.qq.com/x/cover/mzc00200aaogpgh.html",
+    "tried": [
+     {
+      "flag": "优酷",
+      "episode": "仙逆",
+      "ok": false,
+      "reason": "播放地址返回的是网页，不是视频文件。这类线路需要解析接口提取真实地址，当前版本暂不支持。"
+     },
+     {
+      "flag": "腾讯",
+      "episode": "1",
+      "ok": false,
+      "reason": "播放地址返回的是网页，不是视频文件。这类线路需要解析接口提取真实地址，当前版本暂不支持。"
+     }
+    ]
+   },
+   "360影视": {
+    "status": "no_stream",
+    "stage": "media",
+    "code": "NO_STREAM",
+    "reason": "播放地址返回的是网页，不是视频文件。这类线路需要解析接口提取真实地址，当前版本暂不支持。",
+    "keyword": "庆余年",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 15955,
+    "checkedAt": 1796114000592,
+    "detail": "https://v.qq.com/x/cover/mzc002002kqssyu/q4100dpkd26.html?traceid=12_360&no_refer=1",
+    "tried": [
+     {
+      "flag": "qq",
+      "episode": "第1集",
+      "ok": false,
+      "reason": "播放地址返回的是网页，不是视频文件。这类线路需要解析接口提取真实地址，当前版本暂不支持。"
+     },
+     {
+      "flag": "qq",
+      "episode": "第1集",
+      "ok": false,
+      "reason": "播放地址返回的是网页，不是视频文件。这类线路需要解析接口提取真实地址，当前版本暂不支持。"
+     },
+     {
+      "flag": "qiyi",
+      "episode": "第1集",
+      "ok": false,
+      "reason": "播放地址返回的是网页，不是视频文件。这类线路需要解析接口提取真实地址，当前版本暂不支持。"
+     },
+     {
+      "flag": "qq",
+      "episode": "第1集",
+      "ok": false,
+      "reason": "播放地址返回的是网页，不是视频文件。这类线路需要解析接口提取真实地址，当前版本暂不支持。"
+     },
+     {
+      "flag": "qq",
+      "episode": "第1集",
+      "ok": false,
+      "reason": "播放地址返回的是网页，不是视频文件。这类线路需要解析接口提取真实地址，当前版本暂不支持。"
+     }
+    ]
+   },
+   "火狐": {
+    "status": "no_result",
+    "stage": "search",
+    "code": "NO_RESULT",
+    "reason": "测试片名（仙逆、庆余年）都没有搜到影片。",
+    "hint": "站点可能没有这些影片，也可能已失效。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 7191,
+    "checkedAt": 1796114016558
+   },
+   "奇奇视频": {
+    "status": "no_stream",
+    "stage": "media",
+    "code": "NO_STREAM",
+    "reason": "播放地址返回的是网页，不是视频文件。这类线路需要解析接口提取真实地址，当前版本暂不支持。",
+    "keyword": "庆余年",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 39285,
+    "checkedAt": 1796114023757,
+    "detail": "http://www.iqiyi.com/v_g78hiwjjk0.html",
+    "tried": [
+     {
+      "flag": "qiyi",
+      "episode": "剑仙归来：谁让这剑仙逆世重修的？第四季 第1集",
+      "ok": false,
+      "reason": "播放地址返回的是网页，不是视频文件。这类线路需要解析接口提取真实地址，当前版本暂不支持。"
+     },
+     {
+      "flag": "qiyi",
+      "episode": "王麻子的仙逆路 第1集",
+      "ok": false,
+      "reason": "播放地址返回的是网页，不是视频文件。这类线路需要解析接口提取真实地址，当前版本暂不支持。"
+     },
+     {
+      "flag": "",
+      "episode": "",
+      "ok": false,
+      "reason": "搜到《庆余年》，但站点没有返回任何播放线路。"
+     },
+     {
+      "flag": "qiyi",
+      "episode": "内库为何牵动朝局",
+      "ok": false,
+      "reason": "播放地址返回的是网页，不是视频文件。这类线路需要解析接口提取真实地址，当前版本暂不支持。"
+     }
+    ]
+   },
+   "天堂": {
+    "status": "error",
+    "stage": "search",
+    "code": "UPSTREAM_TIMEOUT",
+    "reason": "站点响应超时。",
+    "hint": "可能是站点本身较慢或已失效，可稍后重试。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 10028,
+    "checkedAt": 1796114063048,
+    "detail": "远端请求失败: HTTP connect timed out"
+   },
+   "王子": {
+    "status": "no_result",
+    "stage": "search",
+    "code": "NO_RESULT",
+    "reason": "测试片名（仙逆、庆余年）都没有搜到影片。",
+    "hint": "站点可能没有这些影片，也可能已失效。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 6432,
+    "checkedAt": 1796114086092
+   },
+   "360资源": {
+    "status": "playable",
+    "stage": "media",
+    "reason": "已验证：能搜索、选集，并读到了视频数据。",
+    "keyword": "仙逆",
+    "keywords": "仙逆、庆余年",
+    "title": "仙逆",
+    "flag": "360zy",
+    "episode": "第01集",
+    "elapsedMs": 6666,
+    "checkedAt": 1796112654883,
+    "media": {
+     "type": "hls",
+     "cors": true
+    },
+    "tried": [
+     {
+      "flag": "360zy",
+      "episode": "第01集",
+      "ok": true,
+      "reason": "读到视频数据"
+     }
+    ]
+   },
+   "非凡": {
+    "status": "error",
+    "stage": "search",
+    "code": "UPSTREAM_TIMEOUT",
+    "reason": "站点响应超时。",
+    "hint": "可能是站点本身较慢或已失效，可稍后重试。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 10738,
+    "checkedAt": 1796114092532,
+    "detail": "远端请求失败: HTTP connect timed out"
+   },
+   "量子": {
+    "status": "error",
+    "stage": "search",
+    "code": "UPSTREAM_TIMEOUT",
+    "reason": "站点响应超时。",
+    "hint": "可能是站点本身较慢或已失效，可稍后重试。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 11508,
+    "checkedAt": 1796114116286,
+    "detail": "远端请求失败: HTTP connect timed out"
+   },
+   "星芽短剧": {
+    "status": "error",
+    "stage": "search",
+    "code": "SCRIPT_FAILED",
+    "reason": "站点脚本运行出错。",
+    "hint": "该站点可能已失效，或脚本与当前服务不兼容。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 40,
+    "checkedAt": 1796114140810,
+    "detail": "PY Spider failed: action=search, api=https://chigua.eu.org/py/星芽短剧.py, exitCode=1, Traceback (most recent call last): File \"/home/hushiwei/some_code/TVPlayhub/scripts/py_spider_runner.py\", line 130, in <module> main() File \"/home/hushiwei/some_code/TVPlayhub/scripts/py_spider_runner.py\", line 76, in"
+   },
+   "七星短剧": {
+    "status": "error",
+    "stage": "search",
+    "code": "SCRIPT_FAILED",
+    "reason": "站点脚本运行出错。",
+    "hint": "该站点可能已失效，或脚本与当前服务不兼容。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 39,
+    "checkedAt": 1796114143901,
+    "detail": "PY Spider failed: action=search, api=https://mpimg.cn/down.php/48e9d346cdf6da376c53136693bec95a.py, exitCode=1, Traceback (most recent call last): File \"/home/hushiwei/some_code/TVPlayhub/scripts/py_spider_runner.py\", line 130, in <module> main() File \"/home/hushiwei/some_code/TVPlayhub/scripts/py_s"
+   },
+   "juheduanju": {
+    "status": "no_result",
+    "stage": "search",
+    "code": "NO_RESULT",
+    "reason": "测试片名（仙逆、庆余年）都没有搜到影片。",
+    "hint": "站点可能没有这些影片，也可能已失效。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 14846,
+    "checkedAt": 1796114146989
+   },
+   "CNTV": {
+    "status": "no_result",
+    "stage": "search",
+    "code": "NO_RESULT",
+    "reason": "测试片名（仙逆、庆余年）都没有搜到影片。",
+    "hint": "站点可能没有这些影片，也可能已失效。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 6,
+    "checkedAt": 1796114161843
+   },
+   "蜻蜓FM": {
+    "status": "no_result",
+    "stage": "search",
+    "code": "NO_RESULT",
+    "reason": "测试片名（仙逆、庆余年）都没有搜到影片。",
+    "hint": "站点可能没有这些影片，也可能已失效。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 7,
+    "checkedAt": 1796114161856
+   },
+   "爱听音乐py": {
+    "status": "error",
+    "stage": "search",
+    "code": "SCRIPT_FAILED",
+    "reason": "站点脚本运行出错。",
+    "hint": "该站点可能已失效，或脚本与当前服务不兼容。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 48,
+    "checkedAt": 1796114161869,
+    "detail": "PY Spider failed: action=search, api=https://chigua.eu.org/py/爱听音乐.py, exitCode=1, Traceback (most recent call last): File \"/home/hushiwei/some_code/TVPlayhub/scripts/py_spider_runner.py\", line 130, in <module> main() File \"/home/hushiwei/some_code/TVPlayhub/scripts/py_spider_runner.py\", line 76, in"
+   },
+   "xiqu": {
+    "status": "no_result",
+    "stage": "search",
+    "code": "NO_RESULT",
+    "reason": "测试片名（仙逆、庆余年）都没有搜到影片。",
+    "hint": "站点可能没有这些影片，也可能已失效。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 5815,
+    "checkedAt": 1796114164969
+   },
+   "bilibili": {
+    "status": "error",
+    "stage": "search",
+    "code": "SPIDER_FAILED",
+    "reason": "站点插件执行出错。",
+    "hint": "该站点可能已失效，可稍后重试。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 2235,
+    "checkedAt": 1796114170796,
+    "detail": "Spider 调用失败: 'java.lang.String android.net.Uri.getLastPathSegment()'"
+   },
+   "哔哩影视": {
+    "status": "error",
+    "stage": "search",
+    "code": "SPIDER_LOAD",
+    "reason": "站点插件加载失败。",
+    "hint": "插件缺失或与当前服务端不兼容。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 6,
+    "checkedAt": 1796114176046,
+    "detail": "Spider 调用失败: 创建 Spider 失败: all classNames failed. Last: com.github.catvod.spider.BiliPGC -> 创建 Spider 失败: com.github.catvod.spider.BiliPGC -> java.lang."
+   },
+   "瓜子体育": {
+    "status": "no_result",
+    "stage": "search",
+    "code": "NO_RESULT",
+    "reason": "测试片名（仙逆、庆余年）都没有搜到影片。",
+    "hint": "站点可能没有这些影片，也可能已失效。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 6,
+    "checkedAt": 1796114179071
+   },
+   "csp_XYQHiker_兔小贝": {
+    "status": "error",
+    "stage": "search",
+    "code": "SPIDER_LOAD",
+    "reason": "站点插件加载失败。",
+    "hint": "插件缺失或与当前服务端不兼容。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 32,
+    "checkedAt": 1796114179084,
+    "detail": "Spider 调用失败: 创建 Spider 失败: all classNames failed. Last: com.github.catvod.spider.XYQHiker -> 创建 Spider 失败: com.github.catvod.spider.XYQHiker -> java.lang"
+   },
+   "csp_XYQHiker_兔小贝2": {
+    "status": "error",
+    "stage": "search",
+    "code": "SPIDER_LOAD",
+    "reason": "站点插件加载失败。",
+    "hint": "插件缺失或与当前服务端不兼容。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 6,
+    "checkedAt": 1796114182140,
+    "detail": "Spider 调用失败: 创建 Spider 失败: all classNames failed. Last: com.github.catvod.spider.XYQHiker -> 创建 Spider 失败: com.github.catvod.spider.XYQHiker -> java.lang"
+   },
+   "csp_XYQHiker_age动漫": {
+    "status": "error",
+    "stage": "search",
+    "code": "SPIDER_LOAD",
+    "reason": "站点插件加载失败。",
+    "hint": "插件缺失或与当前服务端不兼容。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 5,
+    "checkedAt": 1796114185165,
+    "detail": "Spider 调用失败: 创建 Spider 失败: all classNames failed. Last: com.github.catvod.spider.XYQHiker -> 创建 Spider 失败: com.github.catvod.spider.XYQHiker -> java.lang"
+   },
+   "tingchina": {
+    "status": "no_stream",
+    "stage": "media",
+    "code": "NO_STREAM",
+    "reason": "播放地址返回的内容不是视频（类型：audio/mpeg）。",
+    "keyword": "庆余年",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 20360,
+    "checkedAt": 1796114216200,
+    "detail": "https://www.tingshijie.com/shiyinp.mp3",
+    "tried": [
+     {
+      "flag": "剑澜青萍",
+      "episode": "《仙逆》预告【《仙逆》动画9月25日10:00上线腾讯视频，欢迎收看】",
+      "ok": false,
+      "reason": "播放地址返回的内容不是视频（类型：audio/mpeg）。"
+     },
+     {
+      "flag": "剑澜青萍",
+      "episode": "仙逆 第1集 铁柱（主播粉丝群：488142926）",
+      "ok": false,
+      "reason": "播放地址返回的内容不是视频（类型：audio/mpeg）。"
+     },
+     {
+      "flag": "剑澜青萍",
+      "episode": "001一块黑布",
+      "ok": false,
+      "reason": "播放地址返回的内容不是视频（类型：audio/mpeg）。"
+     },
+     {
+      "flag": "剑澜青萍",
+      "episode": "第1章",
+      "ok": false,
+      "reason": "播放地址返回的内容不是视频（类型：audio/mpeg）。"
+     }
+    ]
+   },
+   "方舟动漫": {
+    "status": "error",
+    "stage": "search",
+    "code": "UPSTREAM_TIMEOUT",
+    "reason": "站点响应超时。",
+    "hint": "可能是站点本身较慢或已失效，可稍后重试。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 25003,
+    "checkedAt": 1796114236569,
+    "detail": "Spider 调用失败: Spider 调用超时(25s): 🌸｜方舟丨动漫 / search"
+   },
+   "曼波动漫": {
+    "status": "no_result",
+    "stage": "search",
+    "code": "NO_RESULT",
+    "reason": "测试片名（仙逆、庆余年）都没有搜到影片。",
+    "hint": "站点可能没有这些影片，也可能已失效。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 6860,
+    "checkedAt": 1796114289589
+   },
+   "DmBus": {
+    "status": "error",
+    "stage": "search",
+    "code": "SPIDER_FAILED",
+    "reason": "站点插件执行出错。",
+    "hint": "该站点可能已失效，可稍后重试。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 13676,
+    "checkedAt": 1796114296456,
+    "detail": "Spider 调用失败: Illegal class modifiers in class com/github/catvod/spider/merge/oOOOo00/o0o0o00: 0x419"
+   },
+   "WebDAV": {
+    "status": "error",
+    "stage": "search",
+    "code": "SPIDER_LOAD",
+    "reason": "站点插件加载失败。",
+    "hint": "插件缺失或与当前服务端不兼容。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 5,
+    "checkedAt": 1796114313588,
+    "detail": "Spider 调用失败: 创建 Spider 失败: all classNames failed. Last: com.github.catvod.spider.WebDAV -> 创建 Spider 失败: com.github.catvod.spider.WebDAV -> java.lang.C"
+   },
+   "localdb": {
+    "status": "error",
+    "stage": "search",
+    "code": "SPIDER_FAILED",
+    "reason": "站点插件执行出错。",
+    "hint": "该站点可能已失效，可稍后重试。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 10,
+    "checkedAt": 1796114316614,
+    "detail": "Spider 调用失败: Cannot invoke \"com.github.catvod.spider.VodRepository.searchVideos(String)\" because \"<parameter1>\" is null"
+   },
+   "咕咕动漫": {
+    "status": "no_result",
+    "stage": "search",
+    "code": "NO_RESULT",
+    "reason": "测试片名（仙逆、庆余年）都没有搜到影片。",
+    "hint": "站点可能没有这些影片，也可能已失效。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 2643,
+    "checkedAt": 1796114319636
+   },
+   "song_1a48b": {
+    "status": "no_result",
+    "stage": "search",
+    "code": "NO_RESULT",
+    "reason": "测试片名（仙逆、庆余年）都没有搜到影片。",
+    "hint": "站点可能没有这些影片，也可能已失效。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 5197,
+    "checkedAt": 1796114322286
+   },
+   "PanSouQuark": {
+    "status": "no_result",
+    "stage": "search",
+    "code": "NO_RESULT",
+    "reason": "测试片名（仙逆、庆余年）都没有搜到影片。",
+    "hint": "站点可能没有这些影片，也可能已失效。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 18,
+    "checkedAt": 1796114327494
+   },
+   "PanSouUc": {
+    "status": "no_result",
+    "stage": "search",
+    "code": "NO_RESULT",
+    "reason": "测试片名（仙逆、庆余年）都没有搜到影片。",
+    "hint": "站点可能没有这些影片，也可能已失效。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 28,
+    "checkedAt": 1796114327522
+   },
+   "PanSouXunlei": {
+    "status": "no_result",
+    "stage": "search",
+    "code": "NO_RESULT",
+    "reason": "测试片名（仙逆、庆余年）都没有搜到影片。",
+    "hint": "站点可能没有这些影片，也可能已失效。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 17,
+    "checkedAt": 1796114327557
+   },
+   "PanSouAli": {
+    "status": "no_result",
+    "stage": "search",
+    "code": "NO_RESULT",
+    "reason": "测试片名（仙逆、庆余年）都没有搜到影片。",
+    "hint": "站点可能没有这些影片，也可能已失效。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 19,
+    "checkedAt": 1796114327582
+   },
+   "PanSouBaidu": {
+    "status": "no_result",
+    "stage": "search",
+    "code": "NO_RESULT",
+    "reason": "测试片名（仙逆、庆余年）都没有搜到影片。",
+    "hint": "站点可能没有这些影片，也可能已失效。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 17,
+    "checkedAt": 1796114327607
+   },
+   "PanSou123": {
+    "status": "no_result",
+    "stage": "search",
+    "code": "NO_RESULT",
+    "reason": "测试片名（仙逆、庆余年）都没有搜到影片。",
+    "hint": "站点可能没有这些影片，也可能已失效。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 18,
+    "checkedAt": 1796114327631
+   },
+   "PanSou189": {
+    "status": "no_result",
+    "stage": "search",
+    "code": "NO_RESULT",
+    "reason": "测试片名（仙逆、庆余年）都没有搜到影片。",
+    "hint": "站点可能没有这些影片，也可能已失效。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 18,
+    "checkedAt": 1796114327658
+   },
+   "PanSou139": {
+    "status": "no_result",
+    "stage": "search",
+    "code": "NO_RESULT",
+    "reason": "测试片名（仙逆、庆余年）都没有搜到影片。",
+    "hint": "站点可能没有这些影片，也可能已失效。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 16,
+    "checkedAt": 1796114327684
+   },
+   "PanSouMagnet": {
+    "status": "no_result",
+    "stage": "search",
+    "code": "NO_RESULT",
+    "reason": "测试片名（仙逆、庆余年）都没有搜到影片。",
+    "hint": "站点可能没有这些影片，也可能已失效。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 16,
+    "checkedAt": 1796114327708
+   },
+   "networkdb": {
+    "status": "no_result",
+    "stage": "search",
+    "code": "NO_RESULT",
+    "reason": "测试片名（仙逆、庆余年）都没有搜到影片。",
+    "hint": "站点可能没有这些影片，也可能已失效。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 1381,
+    "checkedAt": 1796114327734
+   }
+  },
+  "feimao": {
+   "config": {
+    "status": "no_result",
+    "stage": "search",
+    "code": "NO_RESULT",
+    "reason": "测试片名（仙逆、庆余年）都没有搜到影片。",
+    "hint": "站点可能没有这些影片，也可能已失效。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 12,
+    "checkedAt": 1796114329477
+   },
+   "csp_Duopan": {
+    "status": "no_result",
+    "stage": "search",
+    "code": "NO_RESULT",
+    "reason": "测试片名（仙逆、庆余年）都没有搜到影片。",
+    "hint": "站点可能没有这些影片，也可能已失效。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 7242,
+    "checkedAt": 1796114329501
+   },
+   "csp_FeiMaoUC": {
+    "status": "no_stream",
+    "stage": "play",
+    "code": "SPIDER_FAILED",
+    "reason": "站点插件执行出错。",
+    "hint": "该站点可能已失效，可稍后重试。",
+    "keyword": "庆余年",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 12429,
+    "checkedAt": 1796114336751,
+    "detail": "Spider 调用失败: 'void android.widget.Toast.cancel()'",
+    "tried": [
+     {
+      "flag": "UC原画#01",
+      "episode": "01.mp4[1.84GB]",
+      "ok": false,
+      "reason": "播放地址不是网页能播放的 HTTP 链接（可能是磁力、网盘或站内标识）。"
+     },
+     {
+      "flag": "UC原画#01",
+      "episode": "Joy.of.Life.S02E01.2024.2160p.WEB-DL.H265.AAC-ColorWEB.mp4[1.89GB]",
+      "ok": false,
+      "reason": "站点插件执行出错。"
+     },
+     {
+      "flag": "UC原画#01",
+      "episode": "庆余年.Qing.Yu.Nian.2019.S01E01.4K.2160P.WEB-DL.H265.AAC-DHTCLUB.mp4[1.45GB]",
+      "ok": false,
+      "reason": "站点插件执行出错。"
+     }
+    ]
+   },
+   "肥猫": {
+    "status": "no_result",
+    "stage": "search",
+    "code": "NO_RESULT",
+    "reason": "测试片名（仙逆、庆余年）都没有搜到影片。",
+    "hint": "站点可能没有这些影片，也可能已失效。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 508,
+    "checkedAt": 1796114349186
+   },
+   "潮流": {
+    "status": "playable",
+    "stage": "media",
+    "reason": "已验证：能搜索、选集，并读到了视频数据。",
+    "keyword": "仙逆",
+    "keywords": "仙逆、庆余年",
+    "title": "仙逆剧场版 神临之战",
+    "flag": "线路四 (勿信广告)",
+    "episode": "上集",
+    "elapsedMs": 18828,
+    "checkedAt": 1796114349704,
+    "media": {
+     "type": "hls",
+     "cors": true
+    },
+    "tried": [
+     {
+      "flag": "线路二 (点击换线)",
+      "episode": "1",
+      "ok": false,
+      "reason": "视频地址格式不正确。"
+     },
+     {
+      "flag": "线路三 (勿信广告)",
+      "episode": "1",
+      "ok": false,
+      "reason": "该站点的插件依赖 Android 环境，服务端无法运行。"
+     },
+     {
+      "flag": "线路四 (勿信广告)",
+      "episode": "1",
+      "ok": false,
+      "reason": "该站点的插件依赖 Android 环境，服务端无法运行。"
+     },
+     {
+      "flag": "线路二 (点击换线)",
+      "episode": "1080P",
+      "ok": false,
+      "reason": "播放地址返回的内容不是视频（类型：text/plain;charset=utf-8）。"
+     },
+     {
+      "flag": "线路四 (勿信广告)",
+      "episode": "上集",
+      "ok": true,
+      "reason": "读到视频数据"
+     }
+    ]
+   },
+   "光盘": {
+    "status": "no_result",
+    "stage": "search",
+    "code": "NO_RESULT",
+    "reason": "测试片名（仙逆、庆余年）都没有搜到影片。",
+    "hint": "站点可能没有这些影片，也可能已失效。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 1133,
+    "checkedAt": 1796114368539
+   },
+   "干饭": {
+    "status": "no_result",
+    "stage": "search",
+    "code": "NO_RESULT",
+    "reason": "测试片名（仙逆、庆余年）都没有搜到影片。",
+    "hint": "站点可能没有这些影片，也可能已失效。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 24566,
+    "checkedAt": 1796114369680
+   },
+   "行动": {
+    "status": "no_result",
+    "stage": "search",
+    "code": "NO_RESULT",
+    "reason": "测试片名（仙逆、庆余年）都没有搜到影片。",
+    "hint": "站点可能没有这些影片，也可能已失效。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 6911,
+    "checkedAt": 1796114394255
+   },
+   "一碗": {
+    "status": "no_result",
+    "stage": "search",
+    "code": "NO_RESULT",
+    "reason": "测试片名（仙逆、庆余年）都没有搜到影片。",
+    "hint": "站点可能没有这些影片，也可能已失效。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 562,
+    "checkedAt": 1796114401177
+   },
+   "韩圈": {
+    "status": "no_result",
+    "stage": "search",
+    "code": "NO_RESULT",
+    "reason": "测试片名（仙逆、庆余年）都没有搜到影片。",
+    "hint": "站点可能没有这些影片，也可能已失效。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 9686,
+    "checkedAt": 1796114401747
+   },
+   "再来": {
+    "status": "no_result",
+    "stage": "search",
+    "code": "NO_RESULT",
+    "reason": "测试片名（仙逆、庆余年）都没有搜到影片。",
+    "hint": "站点可能没有这些影片，也可能已失效。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 2357,
+    "checkedAt": 1796114411439
+   },
+   "一起": {
+    "status": "no_stream",
+    "stage": "media",
+    "code": "NO_STREAM",
+    "reason": "播放地址不是网页能播放的 HTTP 链接（可能是磁力、网盘或站内标识）。",
+    "keyword": "庆余年",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 7685,
+    "checkedAt": 1796114413812,
+    "detail": "24203122|庆余年第一季|第1集|1",
+    "tried": [
+     {
+      "flag": "一起看APP共(169)集",
+      "episode": "第01集",
+      "ok": false,
+      "reason": "播放地址不是网页能播放的 HTTP 链接（可能是磁力、网盘或站内标识）。"
+     },
+     {
+      "flag": "WJ共(169)集",
+      "episode": "第01集",
+      "ok": false,
+      "reason": "播放地址不是网页能播放的 HTTP 链接（可能是磁力、网盘或站内标识）。"
+     },
+     {
+      "flag": "BF共(169)集",
+      "episode": "第01集",
+      "ok": false,
+      "reason": "播放地址不是网页能播放的 HTTP 链接（可能是磁力、网盘或站内标识）。"
+     },
+     {
+      "flag": "BF共(2)集",
+      "episode": "第1集",
+      "ok": false,
+      "reason": "播放地址不是网页能播放的 HTTP 链接（可能是磁力、网盘或站内标识）。"
+     },
+     {
+      "flag": "WJ共(1)集",
+      "episode": "HD",
+      "ok": false,
+      "reason": "播放地址不是网页能播放的 HTTP 链接（可能是磁力、网盘或站内标识）。"
+     },
+     {
+      "flag": "SN共(1)集",
+      "episode": "HD",
+      "ok": false,
+      "reason": "播放地址不是网页能播放的 HTTP 链接（可能是磁力、网盘或站内标识）。"
+     }
+    ]
+   },
+   "咕噜": {
+    "status": "no_result",
+    "stage": "search",
+    "code": "NO_RESULT",
+    "reason": "测试片名（仙逆、庆余年）都没有搜到影片。",
+    "hint": "站点可能没有这些影片，也可能已失效。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 10538,
+    "checkedAt": 1796114421503
+   },
+   "csp_Jpys": {
+    "status": "playable",
+    "stage": "media",
+    "reason": "已验证：能搜索、选集，并读到了视频数据。",
+    "keyword": "仙逆",
+    "keywords": "仙逆、庆余年",
+    "title": "仙逆",
+    "flag": "在线播放",
+    "episode": "1",
+    "elapsedMs": 17693,
+    "checkedAt": 1796112285658,
+    "media": {
+     "type": "hls",
+     "cors": true
+    },
+    "tried": [
+     {
+      "flag": "在线播放",
+      "episode": "1",
+      "ok": true,
+      "reason": "读到视频数据"
+     }
+    ]
+   },
+   "蔬菜": {
+    "status": "playable",
+    "stage": "media",
+    "reason": "已验证：能搜索、选集，并读到了视频数据。",
+    "keyword": "仙逆",
+    "keywords": "仙逆、庆余年",
+    "title": "仙逆",
+    "flag": "备用T-有广",
+    "episode": "第01集",
+    "elapsedMs": 7925,
+    "checkedAt": 1796112795320,
+    "media": {
+     "type": "hls",
+     "cors": true
+    },
+    "tried": [
+     {
+      "flag": "备用T-有广",
+      "episode": "第01集",
+      "ok": true,
+      "reason": "读到视频数据"
+     }
+    ]
+   },
+   "荐片": {
+    "status": "playable",
+    "stage": "media",
+    "reason": "已验证：能搜索、选集，并读到了视频数据。",
+    "keyword": "仙逆",
+    "keywords": "仙逆、庆余年",
+    "title": "仙逆 年番",
+    "flag": "VIP线路",
+    "episode": "第01集",
+    "elapsedMs": 16327,
+    "checkedAt": 1796112303355,
+    "media": {
+     "type": "hls",
+     "cors": true
+    },
+    "tried": [
+     {
+      "flag": "VIP线路",
+      "episode": "第1集",
+      "ok": false,
+      "reason": "连接视频服务器超时。"
+     },
+     {
+      "flag": "极速蓝光",
+      "episode": "第1集",
+      "ok": false,
+      "reason": "无法连接视频服务器。"
+     },
+     {
+      "flag": "高速蓝光",
+      "episode": "第1集",
+      "ok": false,
+      "reason": "无法连接视频服务器。"
+     },
+     {
+      "flag": "VIP线路",
+      "episode": "第01集",
+      "ok": true,
+      "reason": "读到视频数据"
+     }
+    ]
+   },
+   "csp_Gz360": {
+    "status": "error",
+    "stage": "search",
+    "code": "SPIDER_LOAD",
+    "reason": "站点插件加载失败。",
+    "hint": "插件缺失或与当前服务端不兼容。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 5,
+    "checkedAt": 1796114432051,
+    "detail": "Spider 调用失败: 创建 Spider 失败: all classNames failed. Last: com.github.catvod.spider.Gz360 -> 创建 Spider 失败: com.github.catvod.spider.Gz360 -> java.lang.No"
+   },
+   "厂长": {
+    "status": "error",
+    "stage": "search",
+    "code": "SPIDER_LOAD",
+    "reason": "站点插件加载失败。",
+    "hint": "插件缺失或与当前服务端不兼容。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 5,
+    "checkedAt": 1796114435069,
+    "detail": "Spider 调用失败: 创建 Spider 失败: all classNames failed. Last: com.github.catvod.spider.Czsapp -> 创建 Spider 失败: com.github.catvod.spider.Czsapp -> java.lang.C"
+   },
+   "csp_SP360": {
+    "status": "no_stream",
+    "stage": "media",
+    "code": "NO_STREAM",
+    "reason": "播放地址返回的是网页，不是视频文件。这类线路需要解析接口提取真实地址，当前版本暂不支持。",
+    "keyword": "庆余年",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 5220,
+    "checkedAt": 1796114438087,
+    "detail": "https://v.qq.com/x/cover/mzc002002kqssyu/q4100dpkd26.html?traceid=12_360&no_refer=1",
+    "tried": [
+     {
+      "flag": "qq",
+      "episode": "第1集",
+      "ok": false,
+      "reason": "播放地址返回的是网页，不是视频文件。这类线路需要解析接口提取真实地址，当前版本暂不支持。"
+     },
+     {
+      "flag": "qq",
+      "episode": "第1集",
+      "ok": false,
+      "reason": "播放地址返回的是网页，不是视频文件。这类线路需要解析接口提取真实地址，当前版本暂不支持。"
+     },
+     {
+      "flag": "qiyi",
+      "episode": "第1集",
+      "ok": false,
+      "reason": "播放地址返回的是网页，不是视频文件。这类线路需要解析接口提取真实地址，当前版本暂不支持。"
+     },
+     {
+      "flag": "qq",
+      "episode": "第1集",
+      "ok": false,
+      "reason": "播放地址返回的是网页，不是视频文件。这类线路需要解析接口提取真实地址，当前版本暂不支持。"
+     },
+     {
+      "flag": "qq",
+      "episode": "第1集",
+      "ok": false,
+      "reason": "播放地址返回的是网页，不是视频文件。这类线路需要解析接口提取真实地址，当前版本暂不支持。"
+     }
+    ]
+   },
+   "csp_Bili": {
+    "status": "no_stream",
+    "stage": "media",
+    "code": "NO_STREAM",
+    "reason": "播放地址不是网页能播放的 HTTP 链接（可能是磁力、网盘或站内标识）。",
+    "keyword": "庆余年",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 3450,
+    "checkedAt": 1796114443312,
+    "detail": "113190356716715+25881739660+32:16+清晰 480P:流畅 360P",
+    "tried": [
+     {
+      "flag": "B站",
+      "episode": "studio_video_1795948453670.mp4",
+      "ok": false,
+      "reason": "播放地址不是网页能播放的 HTTP 链接（可能是磁力、网盘或站内标识）。"
+     },
+     {
+      "flag": "B站",
+      "episode": "studio_video_1795344557608.mp4",
+      "ok": false,
+      "reason": "播放地址不是网页能播放的 HTTP 链接（可能是磁力、网盘或站内标识）。"
+     },
+     {
+      "flag": "B站",
+      "episode": "范闲遭遇澹州刺杀，为求真相之身前往京都",
+      "ok": false,
+      "reason": "播放地址不是网页能播放的 HTTP 链接（可能是磁力、网盘或站内标识）。"
+     },
+     {
+      "flag": "B站",
+      "episode": "庆余年1-5",
+      "ok": false,
+      "reason": "播放地址不是网页能播放的 HTTP 链接（可能是磁力、网盘或站内标识）。"
+     }
+    ]
+   },
+   "csp_Dm84": {
+    "status": "no_result",
+    "stage": "search",
+    "code": "NO_RESULT",
+    "reason": "测试片名（仙逆、庆余年）都没有搜到影片。",
+    "hint": "站点可能没有这些影片，也可能已失效。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 6138,
+    "checkedAt": 1796114446768
+   },
+   "csp_SaoHuo": {
+    "status": "no_stream",
+    "stage": "detail",
+    "code": "UPSTREAM_TIMEOUT",
+    "reason": "站点响应超时。",
+    "hint": "可能是站点本身较慢或已失效，可稍后重试。",
+    "keyword": "庆余年",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 67755,
+    "checkedAt": 1796114452913,
+    "detail": "Spider 调用失败: Spider 调用超时(25s): 🔥┃火火┃影视 / detail",
+    "tried": [
+     {
+      "flag": "线路1",
+      "episode": "46",
+      "ok": false,
+      "reason": "播放地址返回的是网页，不是视频文件。这类线路需要解析接口提取真实地址，当前版本暂不支持。"
+     },
+     {
+      "flag": "",
+      "episode": "",
+      "ok": false,
+      "reason": "站点响应超时。"
+     }
+    ]
+   },
+   "番薯": {
+    "status": "no_result",
+    "stage": "search",
+    "code": "NO_RESULT",
+    "reason": "测试片名（仙逆、庆余年）都没有搜到影片。",
+    "hint": "站点可能没有这些影片，也可能已失效。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 10018,
+    "checkedAt": 1796114520675
+   },
+   "酷狗": {
+    "status": "no_result",
+    "stage": "search",
+    "code": "NO_RESULT",
+    "reason": "测试片名（仙逆、庆余年）都没有搜到影片。",
+    "hint": "站点可能没有这些影片，也可能已失效。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 4,
+    "checkedAt": 1796114530701
+   },
+   "MTV": {
+    "status": "no_stream",
+    "stage": "media",
+    "code": "NO_STREAM",
+    "reason": "播放地址不是网页能播放的 HTTP 链接（可能是磁力、网盘或站内标识）。",
+    "keyword": "庆余年",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 3037,
+    "checkedAt": 1796114530712,
+    "detail": "113190356716715+25881739660+32:16+清晰 480P:流畅 360P",
+    "tried": [
+     {
+      "flag": "B站",
+      "episode": "studio_video_1795948453670.mp4",
+      "ok": false,
+      "reason": "播放地址不是网页能播放的 HTTP 链接（可能是磁力、网盘或站内标识）。"
+     },
+     {
+      "flag": "B站",
+      "episode": "studio_video_1795344557608.mp4",
+      "ok": false,
+      "reason": "播放地址不是网页能播放的 HTTP 链接（可能是磁力、网盘或站内标识）。"
+     },
+     {
+      "flag": "B站",
+      "episode": "范闲遭遇澹州刺杀，为求真相之身前往京都",
+      "ok": false,
+      "reason": "播放地址不是网页能播放的 HTTP 链接（可能是磁力、网盘或站内标识）。"
+     },
+     {
+      "flag": "B站",
+      "episode": "庆余年1-5",
+      "ok": false,
+      "reason": "播放地址不是网页能播放的 HTTP 链接（可能是磁力、网盘或站内标识）。"
+     }
+    ]
+   },
+   "看球": {
+    "status": "no_result",
+    "stage": "search",
+    "code": "NO_RESULT",
+    "reason": "测试片名（仙逆、庆余年）都没有搜到影片。",
+    "hint": "站点可能没有这些影片，也可能已失效。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 2,
+    "checkedAt": 1796114533759
+   },
+   "方舟": {
+    "status": "error",
+    "stage": "search",
+    "code": "UPSTREAM_TIMEOUT",
+    "reason": "站点响应超时。",
+    "hint": "可能是站点本身较慢或已失效，可稍后重试。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 25002,
+    "checkedAt": 1796114533767,
+    "detail": "Spider 调用失败: Spider 调用超时(25s): 🐷┃方舟┃动漫 / search"
+   },
+   "米搜": {
+    "status": "no_stream",
+    "stage": "play",
+    "code": "SPIDER_RUNTIME",
+    "reason": "该站点的插件依赖 Android 环境，服务端无法运行。",
+    "hint": "这类站点已被自动归为不可用，不影响其他站点。",
+    "keyword": "庆余年",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 6712,
+    "checkedAt": 1796114586791,
+    "detail": "Spider 调用失败: android/widget/FrameLayout$LayoutParams | android.widget.FrameLayout$LayoutParams",
+    "tried": [
+     {
+      "flag": "B度原画",
+      "episode": "[仙逆]第114集.mp4[8.63MB]",
+      "ok": false,
+      "reason": "站点插件执行出错。"
+     },
+     {
+      "flag": "夸克原画",
+      "episode": "第1集.mp4[17.40MB]",
+      "ok": false,
+      "reason": "该站点的插件依赖 Android 环境，服务端无法运行。"
+     },
+     {
+      "flag": "夸克预览",
+      "episode": "第1集.mp4[17.40MB]",
+      "ok": false,
+      "reason": "该站点的插件依赖 Android 环境，服务端无法运行。"
+     },
+     {
+      "flag": "夸克原画",
+      "episode": "庆余年之帝王业(短剧）.mp4[755.67MB]",
+      "ok": false,
+      "reason": "该站点的插件依赖 Android 环境，服务端无法运行。"
+     },
+     {
+      "flag": "夸克预览",
+      "episode": "庆余年之帝王业(短剧）.mp4[755.67MB]",
+      "ok": false,
+      "reason": "该站点的插件依赖 Android 环境，服务端无法运行。"
+     },
+     {
+      "flag": "夸克原画",
+      "episode": "Joy.of.Life.2019.S01.EP01.WEB-DL.4K.HEVC.AAC-LeagueWEB.mp4[5.34GB]",
+      "ok": false,
+      "reason": "该站点的插件依赖 Android 环境，服务端无法运行。"
+     }
+    ]
+   },
+   "csp_少儿": {
+    "status": "no_stream",
+    "stage": "media",
+    "code": "NO_STREAM",
+    "reason": "播放地址不是网页能播放的 HTTP 链接（可能是磁力、网盘或站内标识）。",
+    "keyword": "庆余年",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 1485,
+    "checkedAt": 1796114593509,
+    "detail": "113190356716715+25881739660+32:16+清晰 480P:流畅 360P",
+    "tried": [
+     {
+      "flag": "B站",
+      "episode": "studio_video_1795948453670.mp4",
+      "ok": false,
+      "reason": "播放地址不是网页能播放的 HTTP 链接（可能是磁力、网盘或站内标识）。"
+     },
+     {
+      "flag": "B站",
+      "episode": "studio_video_1795344557608.mp4",
+      "ok": false,
+      "reason": "播放地址不是网页能播放的 HTTP 链接（可能是磁力、网盘或站内标识）。"
+     },
+     {
+      "flag": "B站",
+      "episode": "范闲遭遇澹州刺杀，为求真相之身前往京都",
+      "ok": false,
+      "reason": "播放地址不是网页能播放的 HTTP 链接（可能是磁力、网盘或站内标识）。"
+     },
+     {
+      "flag": "B站",
+      "episode": "庆余年1-5",
+      "ok": false,
+      "reason": "播放地址不是网页能播放的 HTTP 链接（可能是磁力、网盘或站内标识）。"
+     }
+    ]
+   },
+   "csp_小学": {
+    "status": "no_stream",
+    "stage": "media",
+    "code": "NO_STREAM",
+    "reason": "播放地址不是网页能播放的 HTTP 链接（可能是磁力、网盘或站内标识）。",
+    "keyword": "庆余年",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 1694,
+    "checkedAt": 1796114595001,
+    "detail": "113190356716715+25881739660+32:16+清晰 480P:流畅 360P",
+    "tried": [
+     {
+      "flag": "B站",
+      "episode": "studio_video_1795948453670.mp4",
+      "ok": false,
+      "reason": "播放地址不是网页能播放的 HTTP 链接（可能是磁力、网盘或站内标识）。"
+     },
+     {
+      "flag": "B站",
+      "episode": "studio_video_1795344557608.mp4",
+      "ok": false,
+      "reason": "播放地址不是网页能播放的 HTTP 链接（可能是磁力、网盘或站内标识）。"
+     },
+     {
+      "flag": "B站",
+      "episode": "范闲遭遇澹州刺杀，为求真相之身前往京都",
+      "ok": false,
+      "reason": "播放地址不是网页能播放的 HTTP 链接（可能是磁力、网盘或站内标识）。"
+     },
+     {
+      "flag": "B站",
+      "episode": "庆余年1-5",
+      "ok": false,
+      "reason": "播放地址不是网页能播放的 HTTP 链接（可能是磁力、网盘或站内标识）。"
+     }
+    ]
+   },
+   "csp_初中": {
+    "status": "no_stream",
+    "stage": "media",
+    "code": "NO_STREAM",
+    "reason": "播放地址不是网页能播放的 HTTP 链接（可能是磁力、网盘或站内标识）。",
+    "keyword": "庆余年",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 1373,
+    "checkedAt": 1796114596703,
+    "detail": "113190356716715+25881739660+32:16+清晰 480P:流畅 360P",
+    "tried": [
+     {
+      "flag": "B站",
+      "episode": "studio_video_1795948453670.mp4",
+      "ok": false,
+      "reason": "播放地址不是网页能播放的 HTTP 链接（可能是磁力、网盘或站内标识）。"
+     },
+     {
+      "flag": "B站",
+      "episode": "studio_video_1795344557608.mp4",
+      "ok": false,
+      "reason": "播放地址不是网页能播放的 HTTP 链接（可能是磁力、网盘或站内标识）。"
+     },
+     {
+      "flag": "B站",
+      "episode": "范闲遭遇澹州刺杀，为求真相之身前往京都",
+      "ok": false,
+      "reason": "播放地址不是网页能播放的 HTTP 链接（可能是磁力、网盘或站内标识）。"
+     },
+     {
+      "flag": "B站",
+      "episode": "庆余年1-5",
+      "ok": false,
+      "reason": "播放地址不是网页能播放的 HTTP 链接（可能是磁力、网盘或站内标识）。"
+     }
+    ]
+   },
+   "csp_高中": {
+    "status": "no_stream",
+    "stage": "media",
+    "code": "NO_STREAM",
+    "reason": "播放地址不是网页能播放的 HTTP 链接（可能是磁力、网盘或站内标识）。",
+    "keyword": "庆余年",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 1359,
+    "checkedAt": 1796114598082,
+    "detail": "113190356716715+25881739660+32:16+清晰 480P:流畅 360P",
+    "tried": [
+     {
+      "flag": "B站",
+      "episode": "studio_video_1795948453670.mp4",
+      "ok": false,
+      "reason": "播放地址不是网页能播放的 HTTP 链接（可能是磁力、网盘或站内标识）。"
+     },
+     {
+      "flag": "B站",
+      "episode": "studio_video_1795344557608.mp4",
+      "ok": false,
+      "reason": "播放地址不是网页能播放的 HTTP 链接（可能是磁力、网盘或站内标识）。"
+     },
+     {
+      "flag": "B站",
+      "episode": "范闲遭遇澹州刺杀，为求真相之身前往京都",
+      "ok": false,
+      "reason": "播放地址不是网页能播放的 HTTP 链接（可能是磁力、网盘或站内标识）。"
+     },
+     {
+      "flag": "B站",
+      "episode": "庆余年1-5",
+      "ok": false,
+      "reason": "播放地址不是网页能播放的 HTTP 链接（可能是磁力、网盘或站内标识）。"
+     }
+    ]
+   },
+   "csp_PanSearch": {
+    "status": "error",
+    "stage": "search",
+    "code": "UPSTREAM_TIMEOUT",
+    "reason": "站点响应超时。",
+    "hint": "可能是站点本身较慢或已失效，可稍后重试。",
+    "keywords": "仙逆、庆余年",
+    "elapsedMs": 25007,
+    "checkedAt": 1796114599448,
+    "detail": "Spider 调用失败: Spider 调用超时(25s): 🚃┃盘搜┃网盘 / search"
+   }
+  }
+ }
+}
