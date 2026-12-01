@@ -146,7 +146,7 @@ public class BridgeServerConfig {
             log.warn("[Bridge] Failed to load site configs: {}", e.getMessage());
         }
 
-        server = HttpServer.create(new InetSocketAddress(port), 0);
+        server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), port), 0);
         server.setExecutor(Executors.newFixedThreadPool(4));
         server.createContext("/spider/", this::handleSpider);
         server.createContext("/health", this::handleHealth);

@@ -46,7 +46,7 @@ public class ConfigService {
     private final HttpClient httpClient;
     private final AppPathsService appPathsService;
     private final BoundedCache<String, ConfigSessionState> sessionStateMap = new BoundedCache<>(128);
-    private volatile String lastConfigUrl;
+
 
     private volatile Path cacheDir;
 
@@ -56,7 +56,8 @@ public class ConfigService {
     public ConfigService(ObjectMapper objectMapper, AppPathsService appPathsService) {
         this.objectMapper = objectMapper;
         this.appPathsService = appPathsService;
-        this.httpClient = HttpClientFactory.create(10);
+        this.httpClient = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10))
+                .followRedirects(HttpClient.Redirect.NORMAL).build();
     }
 
     @PostConstruct
@@ -68,14 +69,9 @@ public class ConfigService {
         Files.createDirectories(cacheDir);
     }
 
-    public synchronized ConfigPayload loadConfig(String rawUrl) {
-        return loadConfig(null, rawUrl);
-    }
-
-    public synchronized ConfigPayload loadConfig(String sessionId, String rawUrl) {
+    /** Parse in isolation. No request, preview or validation can change the published catalog. */
+    public ConfigPayload fetchConfig(String rawUrl) {
         long t0 = System.currentTimeMillis();
-        DiagLog.step(log, "CFG loadConfig 开始  url=" + rawUrl);
-        lastConfigUrl = rawUrl;
         ResolvedConfigTarget target = resolveConfigTarget(rawUrl);
         DiagLog.step(log, "CFG resolveConfigTarget 完成  fetchUrl=" + target.fetchUrl(), t0);
         String text = fetchText(target.fetchUrl());
@@ -90,29 +86,16 @@ public class ConfigService {
             DiagLog.step(log, "CFG JSON解析完成  sites=" + (parsed.getSites() != null ? parsed.getSites().size() : 0)
                     + " parses=" + (parsed.getParses() != null ? parsed.getParses().size() : 0)
                     + " lives=" + (parsed.getLives() != null ? parsed.getLives().size() : 0), t0);
-            ConfigSessionState state = stateFor(sessionId);
-            state.siteMap.clear();
-            if (parsed.getSites() != null) {
-                int index = 0;
-                for (SiteDefinition site : parsed.getSites()) {
-                    String uid = "s" + index++;
-                    site.setUid(uid);
-                    state.siteMap.put(uid, site);
-
-                    if (StringUtils.hasText(site.getKey()) && !state.siteMap.containsKey(site.getKey())) {
-                        state.siteMap.put(site.getKey(), site);
-                    }
-                    if (StringUtils.hasText(site.getApi()) && !state.siteMap.containsKey(site.getApi())) {
-                        state.siteMap.put(site.getApi(), site);
-                    }
-                    if (StringUtils.hasText(site.getName()) && !state.siteMap.containsKey(site.getName())) {
-                        state.siteMap.put(site.getName(), site);
-                    }
+            if (parsed.getSites() == null || parsed.getSites().isEmpty() || parsed.getSites().size() > 2000) {
+                throw new IllegalArgumentException("配置应包含 1 到 2000 个站点");
+            }
+            int index = 0;
+            for (SiteDefinition site : parsed.getSites()) {
+                site.setUid("s" + index++);
+                if (site.getType() == 3 && site.getApi() != null && site.getApi().matches("(?i).+\\.(js|py)(\\?.*)?")) {
+                    site.setApi(URI.create(target.fetchUrl()).resolve(site.getApi()).toString());
                 }
             }
-            state.payload = parsed;
-            state.configUrl = target.originalUrl();
-            DiagLog.step(log, "CFG loadConfig 完成 siteMapSize=" + state.siteMap.size(), t0);
             return parsed;
         } catch (Exception ex) {
             throw new IllegalStateException("配置解析失败: " + ex.getMessage(), ex);
@@ -124,16 +107,7 @@ public class ConfigService {
     }
 
     public ConfigPayload getPayload(String sessionId) {
-        ConfigPayload payload = stateFor(sessionId).payload;
-        if (payload == null && lastConfigUrl != null) {
-            log.info("[CONFIG] Auto-reloading config for session {} from {}", sessionId, lastConfigUrl);
-            try {
-                payload = loadConfig(sessionId, lastConfigUrl);
-            } catch (Exception e) {
-                log.warn("[CONFIG] Auto-reload failed: {}", e.getMessage());
-            }
-        }
-        return payload;
+        return stateFor(sessionId).payload;
     }
 
     public String getConfigUrl() {
@@ -177,12 +151,27 @@ public class ConfigService {
         return res;
     }
 
-    private ConfigSessionState stateFor(String sessionId) {
-        return sessionStateMap.computeIfAbsent(normalizeSessionId(sessionId), key -> new ConfigSessionState());
+    /** One immutable snapshot per source revision, with a separate spider runtime namespace per viewer/test. */
+    public String bind(String revision, String namespace, String url, ConfigPayload payload) {
+        sessionStateMap.computeIfAbsent(revision, key -> {
+            ConfigSessionState state = new ConfigSessionState();
+            state.configUrl = url;
+            state.payload = payload;
+            for (SiteDefinition site : payload.getSites()) {
+                state.siteMap.put(site.getUid(), site);
+                for (String alias : new String[]{site.getKey(), site.getApi(), site.getName()}) {
+                    if (StringUtils.hasText(alias)) state.siteMap.putIfAbsent(alias, site);
+                }
+            }
+            return state;
+        });
+        return revision + "|" + namespace;
     }
 
-    private String normalizeSessionId(String sessionId) {
-        return StringUtils.hasText(sessionId) ? sessionId.trim() : GLOBAL_SESSION_KEY;
+    private ConfigSessionState stateFor(String context) {
+        int separator = context == null ? -1 : context.indexOf('|');
+        ConfigSessionState state = separator < 0 ? null : sessionStateMap.get(context.substring(0, separator));
+        return state == null ? new ConfigSessionState() : state;
     }
 
     private static final int CONFIG_FETCH_ATTEMPTS = 3;
@@ -376,7 +365,7 @@ public class ConfigService {
         if (!content.contains("\"./")) {
             return content;
         }
-        String base = url.substring(0, url.lastIndexOf('/') + 1);
+        String base = URI.create(url).resolve(".").toString();
         return content.replace("./", base);
     }
 

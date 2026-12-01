@@ -2,6 +2,8 @@ import React, { useEffect, useRef, useImperativeHandle, forwardRef } from 'react
 import Hls from 'hls.js'
 import Plyr from 'plyr'
 import 'plyr/dist/plyr.css'
+import controlsIcon from '../../node_modules/plyr/dist/plyr.svg?url'
+import { resolveMediaUrl } from '../utils/mediaUrl'
 
 const PlyrPlayer = forwardRef(({ url, poster, onTimeUpdate, onError, onReady, style }, ref) => {
   const videoRef = useRef(null)
@@ -38,7 +40,14 @@ const PlyrPlayer = forwardRef(({ url, poster, onTimeUpdate, onError, onReady, st
     if (hlsRef.current) { hlsRef.current.destroy(); hlsRef.current = null }
     if (playerRef.current) { playerRef.current.destroy(); playerRef.current = null }
 
-    const isHls = url.includes('.m3u8')
+    let mediaUrl
+    try {
+      mediaUrl = resolveMediaUrl(url, window.location.href)
+    } catch (error) {
+      onError?.(error.message)
+      return
+    }
+    const isHls = /\.m3u8(?:$|[?&#])/i.test(mediaUrl)
     let destroyed = false
     let errorCount = 0
 
@@ -53,6 +62,8 @@ const PlyrPlayer = forwardRef(({ url, poster, onTimeUpdate, onError, onReady, st
       if (destroyed || playerRef.current) return
       try {
         playerRef.current = new Plyr(video, {
+          iconUrl: controlsIcon,
+          blankVideo: '',
           controls: ['play-large', 'play', 'progress', 'current-time', 'duration', 'mute', 'volume', 'settings', 'pip', 'fullscreen'],
           settings: ['speed'],
           speed: { selected: 1, options: [0.5, 0.75, 1, 1.25, 1.5, 2] },
@@ -78,7 +89,7 @@ const PlyrPlayer = forwardRef(({ url, poster, onTimeUpdate, onError, onReady, st
     if (isHls && Hls.isSupported()) {
       const hls = new Hls({ enableWorker: true, lowLatencyMode: true, backBufferLength: 90 })
       hlsRef.current = hls
-      hls.loadSource(url)
+      hls.loadSource(mediaUrl)
       hls.attachMedia(video)
       hls.on(Hls.Events.MANIFEST_PARSED, () => { initPlayer(); video.play().catch(() => {}) })
       hls.on(Hls.Events.ERROR, (_, data) => {
@@ -97,10 +108,8 @@ const PlyrPlayer = forwardRef(({ url, poster, onTimeUpdate, onError, onReady, st
           }
         }
       })
-    } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
-      video.src = url
     } else {
-      video.src = url
+      video.src = mediaUrl
     }
 
     const onTime = () => { if (video.currentTime > 0) onTimeUpdate?.(video.currentTime, video.duration || 0) }

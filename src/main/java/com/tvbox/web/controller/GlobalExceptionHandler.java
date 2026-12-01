@@ -27,6 +27,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
+    @ExceptionHandler(com.tvbox.web.service.CatalogException.class)
+    public ResponseEntity<Object> handleCatalog(com.tvbox.web.service.CatalogException ex) {
+        return respond(HttpStatus.valueOf(ex.status), new ErrorTranslator.Friendly(ex.code, ex.getMessage(), "", ""));
+    }
+
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<Object> handleBadRequest(IllegalArgumentException ex) {
         return respond(HttpStatus.BAD_REQUEST, ErrorTranslator.translate(ex));

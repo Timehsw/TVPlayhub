@@ -1,5 +1,12 @@
 server:
   port: 18080
+  servlet:
+    session:
+      tracking-modes: cookie
+      cookie:
+        http-only: true
+        same-site: lax
+      timeout: 24h
   tomcat:
     threads:
       max: 16
@@ -16,7 +23,7 @@ spring:
 
 app:
   cache-dir: .cache/tvbox
-  spider-bridge-url: "http://localhost:18081"
+  spider-bridge-url: ${SPIDER_BRIDGE_URL:}
   node-command: "node"
   python-command: "C:\\Users\\Hurry\\AppData\\Roaming\\uv\\python\\cpython-3.14.4-windows-x86_64-none\\python.exe"
 
@@ -30,7 +37,7 @@ logging:
     path: .logs
 
 bridge:
-  port: 18081
+  port: ${BRIDGE_PORT:0}
   spider-jar-url: "https://ghfast.top/raw.githubusercontent.com/qist/tvbox/master/xiaosa/spider.jar"
   cache-dir: ".cache/tvbox"
   spider-operation-timeout-seconds: 25

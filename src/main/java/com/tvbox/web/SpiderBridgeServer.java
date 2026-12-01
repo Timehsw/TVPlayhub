@@ -101,7 +101,7 @@ public class SpiderBridgeServer {
         Path jarPath = downloadJar(jarUrl);
         System.out.println("[Bridge] Spider JAR ready: " + jarPath + " (" + Files.size(jarPath) + " bytes)");
 
-        HttpServer server = HttpServer.create(new InetSocketAddress(port), 0);
+        HttpServer server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), port), 0);
         server.setExecutor(Executors.newFixedThreadPool(4));
         server.createContext("/spider/", this::handleSpider);
         server.createContext("/health", this::handleHealth);

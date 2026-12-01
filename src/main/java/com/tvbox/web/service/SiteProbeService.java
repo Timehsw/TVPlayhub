@@ -177,7 +177,7 @@ public class SiteProbeService {
                         continue;
                     }
                     String target = resolveTarget(play, line.id());
-                    Media media = checkMedia(target, playHeaders(play));
+                    Media media = checkMedia(sessionId, target, playHeaders(play));
                     tried.add(attempt(line.flag(), line.episode(), media.ok(), media.ok() ? "读到视频数据" : media.reason()));
                     if (media.ok()) {
                         out.put("title", title);
@@ -417,19 +417,19 @@ public class SiteProbeService {
 
     // ---------- 读取视频数据 ----------
 
-    private Media checkMedia(String url, Map<String, String> headers) {
+    private Media checkMedia(String context, String url, Map<String, String> headers) {
         String lower = url.toLowerCase(Locale.ROOT);
         if (!(lower.startsWith("http://") || lower.startsWith("https://"))) {
             return Media.fail("播放地址不是网页能播放的 HTTP 链接（可能是磁力、网盘或站内标识）。");
         }
         try {
-            Fetched first = fetch(url, headers, MAX_PLAYLIST_BYTES, -1);
+            Fetched first = fetch(context, url, headers, MAX_PLAYLIST_BYTES, -1);
             if (first.status() >= 400) {
                 return Media.fail("视频地址返回 HTTP " + first.status() + "，链接可能已过期、需要登录或被站点拒绝。");
             }
             String head = new String(first.body(), 0, Math.min(first.body().length, 16384), StandardCharsets.UTF_8);
             if (head.stripLeading().startsWith("#EXTM3U")) {
-                return checkHls(url, headers, new String(first.body(), StandardCharsets.UTF_8), first.cors(), 0);
+                return checkHls(context, url, headers, new String(first.body(), StandardCharsets.UTF_8), first.cors(), 0);
             }
             String type = first.contentType().toLowerCase(Locale.ROOT);
             if (looksLikeVideo(first.body()) || type.startsWith("video/")) {
@@ -451,7 +451,7 @@ public class SiteProbeService {
         }
     }
 
-    private Media checkHls(String baseUrl, Map<String, String> headers, String playlist, boolean cors, int depth)
+    private Media checkHls(String context, String baseUrl, Map<String, String> headers, String playlist, boolean cors, int depth)
             throws IOException, InterruptedException {
         List<String> lines = playlist.lines().map(String::trim).filter(s -> !s.isEmpty()).toList();
         String variant = null;
@@ -471,7 +471,7 @@ public class SiteProbeService {
                 return Media.fail("视频清单嵌套层级过深，无法检测。");
             }
             String variantUrl = URI.create(baseUrl).resolve(variant).toString();
-            Fetched sub = fetch(variantUrl, headers, MAX_PLAYLIST_BYTES, -1);
+            Fetched sub = fetch(context, variantUrl, headers, MAX_PLAYLIST_BYTES, -1);
             if (sub.status() >= 400) {
                 return Media.fail("视频清单能读取，但子清单无法下载（HTTP " + sub.status() + "）。");
             }
@@ -479,7 +479,7 @@ public class SiteProbeService {
             if (!subText.stripLeading().startsWith("#EXTM3U")) {
                 return Media.fail("视频子清单不是有效的 m3u8。");
             }
-            return checkHls(variantUrl, headers, subText, cors || sub.cors(), depth + 1);
+            return checkHls(context, variantUrl, headers, subText, cors || sub.cors(), depth + 1);
         }
 
         String segment = null;
@@ -494,7 +494,7 @@ public class SiteProbeService {
         }
         boolean encrypted = playlist.contains("#EXT-X-KEY") && !playlist.contains("METHOD=NONE");
         String segmentUrl = URI.create(baseUrl).resolve(segment).toString();
-        Fetched part = fetch(segmentUrl, headers, SEGMENT_BYTES, SEGMENT_BYTES - 1);
+        Fetched part = fetch(context, segmentUrl, headers, SEGMENT_BYTES, SEGMENT_BYTES - 1);
         if (part.status() >= 400) {
             return Media.fail("视频清单能读取，但视频分片无法下载（HTTP " + part.status() + "）。");
         }
@@ -537,8 +537,16 @@ public class SiteProbeService {
         return false;
     }
 
-    private Fetched fetch(String url, Map<String, String> headers, int maxBytes, int rangeEnd)
+    private Fetched fetch(String context, String url, Map<String, String> headers, int maxBytes, int rangeEnd)
             throws IOException, InterruptedException {
+        Map<String,String> local = PlaybackAccess.localProxy(url);
+        if (local != null) {
+            var media = facade.proxyForProbe(context, local);
+            if (media == null) return new Fetched(404, new byte[0], "", false);
+            try (InputStream body = media.body()) {
+                return new Fetched(media.status(), body.readNBytes(maxBytes), media.contentType(), true);
+            }
+        }
         HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create(url))
                 .timeout(Duration.ofSeconds(8))
                 .header("User-Agent", headers.getOrDefault("user-agent", DEFAULT_UA))

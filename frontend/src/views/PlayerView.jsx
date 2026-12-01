@@ -2,7 +2,8 @@ import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { Button, Typography } from 'antd'
 import { ArrowLeftOutlined, InfoCircleOutlined } from '@ant-design/icons'
 import { motion } from 'framer-motion'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { detailLink } from '../utils/platform'
 import PlyrPlayer from '../components/PlyrPlayer'
 import { useStore } from '../stores/useStore'
 
@@ -17,84 +18,66 @@ const pageVariants = {
 export default function PlayerView() {
   const navigate = useNavigate()
   const [params] = useSearchParams()
-  const store = useStore()
-  const videoUrl = params.get('url') || ''
-  const title = params.get('title') || ''
-  const episode = params.get('ep') || ''
+  const {state} = useLocation()
+  const updateHistoryTime = useStore(s => s.updateHistoryTime)
+  const packageId = params.get('sourceId') || ''
+  const player = useRef(null)
+  const lastTime = useRef(0)
+  // Resolve this route only against the authenticated account's own history.
+  // Freeze the selected episode while playing so periodic progress saves never reset the player.
+  const ownEntry = useStore(s => s.history.find(h => h.packageId === packageId && h.sourceUid === params.get('source') && String(h.vodId) === params.get('vod')))
+  const [entry, setEntry] = useState(ownEntry || null)
+  useEffect(() => { if (!entry && ownEntry) setEntry(ownEntry) }, [ownEntry,entry])
+  const videoUrl = entry?.url || ''
+  const title = entry?.title || ''
+  const episode = entry?.episodeName || ''
   const source = params.get('source') || ''
   const vod = params.get('vod') || ''
-  const isGroup = params.get('group') === '1'
-  const seekTime = parseFloat(params.get('seek') || '0') || 0
+  const isGroup = Boolean(state?.video?.isGroup)
+  const seekTime = Number(entry?.currentTime || 0)
 
   const [speedBoost, setSpeedBoost] = useState(false)
   const [playerKey, setPlayerKey] = useState(0)
   const [playError, setPlayError] = useState('')
   const longPressTimer = useRef(null)
-  const saveTimerRef = useRef(null)
-  const seekedRef = useRef(false)
-
-  // Auto-seek to last position
   useEffect(() => {
-    if (seekTime <= 0 || seekedRef.current) return
-
-    const doSeek = () => {
-      if (seekedRef.current) return
-      const video = document.querySelector('video')
-      if (!video) {
-        setTimeout(doSeek, 500)
-        return
-      }
-
-      const trySetTime = () => {
-        if (seekedRef.current) return
-        if (video.duration > 0 && !isNaN(video.duration) && video.readyState >= 2) {
-          video.currentTime = Math.min(seekTime, video.duration - 1)
-          seekedRef.current = true
-        }
-      }
-
-      video.addEventListener('loadeddata', trySetTime, { once: true })
-      video.addEventListener('canplay', trySetTime, { once: true })
-      setTimeout(() => {
-        if (!seekedRef.current && video.readyState >= 1) {
-          video.currentTime = seekTime
-          seekedRef.current = true
-        }
-      }, 2000)
-    }
-
-    const timer = setTimeout(doSeek, 800)
-    return () => clearTimeout(timer)
-  }, [seekTime, videoUrl, playerKey])
-
-  // Save currentTime periodically
-  useEffect(() => {
-    const saveTime = () => {
-      const video = document.querySelector('video')
-      if (video && video.currentTime > 0) {
-        store.updateHistoryTime(source, vod, video.currentTime, isGroup, title)
+    const video = player.current?.getVideoElement()
+    if (!video) return
+    let seeked = !seekTime
+    const restore = () => {
+      if (!seeked && video.readyState >= 1 && Number.isFinite(video.duration)) {
+        seeked = true
+        video.currentTime = Math.min(seekTime, Math.max(0,video.duration - 0.1))
       }
     }
-    saveTimerRef.current = setInterval(saveTime, 5000)
+    const save = () => {
+      const time = video.currentTime || lastTime.current
+      if (seeked && time > 0) updateHistoryTime(packageId, source, vod, episode, time)
+    }
+    const hidden = () => { if (document.visibilityState === 'hidden') save() }
+    const tick = setInterval(save, 5000)
+    restore()
+    video.addEventListener('loadedmetadata', restore)
+    video.addEventListener('durationchange', restore)
+    video.addEventListener('pause', save)
+    video.addEventListener('seeked', save)
+    window.addEventListener('pagehide', save)
+    document.addEventListener('visibilitychange', hidden)
     return () => {
-      if (saveTimerRef.current) clearInterval(saveTimerRef.current)
-      saveTime()
+      clearInterval(tick);save()
+      video.removeEventListener('loadedmetadata', restore)
+      video.removeEventListener('durationchange', restore)
+      video.removeEventListener('pause', save)
+      video.removeEventListener('seeked', save)
+      window.removeEventListener('pagehide', save)
+      document.removeEventListener('visibilitychange', hidden)
     }
-  }, [source, vod, isGroup, title])
+  }, [packageId, source, vod, episode, seekTime, playerKey, updateHistoryTime])
 
   const handleBack = useCallback(() => {
-    const video = document.querySelector('video')
-    if (video && video.currentTime > 0) {
-      store.updateHistoryTime(source, vod, video.currentTime, isGroup, title)
-    }
-    if (isGroup) {
-      navigate(`/detail?source=${source}&vod=${vod}&group=1`)
-    } else if (source && vod) {
-      navigate(`/detail?source=${source}&vod=${vod}`)
-    } else {
-      navigate(-1)
-    }
-  }, [source, vod, isGroup, title, navigate])
+    if (source && vod) navigate(detailLink(packageId,source,vod,isGroup), {state})
+    else navigate('/')
+  }, [packageId, source, vod, isGroup, navigate, state])
 
   // Keyboard shortcuts
   useEffect(() => {
@@ -174,6 +157,8 @@ export default function PlayerView() {
           <div style={{ position: 'relative', width: '100%', maxWidth: 1200 }}>
             <PlyrPlayer
               key={playerKey}
+              ref={player}
+              onTimeUpdate={time => {lastTime.current=time}}
               url={videoUrl}
               onError={setPlayError}
               onReady={() => setPlayError('')}

@@ -45,3 +45,11 @@ __screenshots__/
 
 # Vite
 *.timestamp-*-*.mjs
+
+# Local instance state, setup credentials and private backups
+/data/
+/backups/
+/.env
+/.local/
+__pycache__/
+*.pyc

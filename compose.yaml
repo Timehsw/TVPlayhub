@@ -1,0 +1,21 @@
+services:
+  playhub:
+    image: ${PLAYHUB_IMAGE:-tvplayhub:v1.1}
+    build: .
+    restart: unless-stopped
+    ports:
+      - "${PLAYHUB_BIND_IP:-127.0.0.1}:${PLAYHUB_PORT:-18080}:18080"
+    environment:
+      PLAYHUB_DATA_DIR: /opt/playhub/data
+      FORWARD_HEADERS_STRATEGY: ${FORWARD_HEADERS_STRATEGY:-none}
+      BRIDGE_PORT: ${BRIDGE_PORT:-0}
+    volumes:
+      - type: bind
+        source: ${PLAYHUB_HOST_DATA:-./data}
+        target: /opt/playhub/data
+        bind:
+          create_host_path: false
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL

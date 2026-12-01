@@ -12,7 +12,7 @@
 
     <groupId>com.playhub</groupId>
     <artifactId>playhub</artifactId>
-    <version>1.0.1</version>
+    <version>1.1.0</version>
     <name>playhub</name>
     <description>PlayHub - Video Aggregation Platform</description>
 

@@ -4,13 +4,14 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.tvbox.web.model.ConfigPayload;
 import com.tvbox.web.model.SiteDefinition;
 import com.tvbox.web.model.request.CategoryRequest;
-import com.tvbox.web.model.request.LoadConfigRequest;
+import com.tvbox.web.service.SourceCatalog;
+import com.tvbox.web.service.PlaybackAccess;
 import com.tvbox.web.service.DiagLog;
 import com.tvbox.web.service.ProgressTrackerService;
 import com.tvbox.web.service.SiteProbeService;
 import com.tvbox.web.service.TvboxFacadeService;
 import jakarta.servlet.http.HttpSession;
-import jakarta.validation.Valid;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.validation.annotation.Validated;
@@ -35,9 +36,11 @@ public class TvboxController {
     private final TvboxFacadeService facadeService;
     private final ProgressTrackerService progressTracker;
     private final SiteProbeService siteProbeService;
+    private final SourceCatalog catalog;
 
     public TvboxController(TvboxFacadeService facadeService, ProgressTrackerService progressTracker,
-                           SiteProbeService siteProbeService) {
+                           SiteProbeService siteProbeService, SourceCatalog catalog) {
+        this.catalog = catalog;
         this.facadeService = facadeService;
         this.progressTracker = progressTracker;
         this.siteProbeService = siteProbeService;
@@ -51,23 +54,10 @@ public class TvboxController {
     public JsonNode probe(HttpSession session,
                           @PathVariable String key,
                           @RequestParam(defaultValue = "仙逆,庆余年") String wd) {
-        return siteProbeService.probe(session.getId(), key, wd);
-    }
-
-    @PostMapping("/config/load")
-    public Map<String, Object> loadConfig(HttpSession session,
-                                          @Valid @RequestBody LoadConfigRequest request) {
-        long t0 = System.currentTimeMillis();
-        DiagLog.step(log, "CTL config/load 入口  url=" + request.getUrl());
-        String sessionId = session.getId();
-        ConfigPayload payload = facadeService.load(sessionId, request.getUrl());
-        DiagLog.step(log, "CTL config/load facadeService.load 返回", t0);
-        Map<String, Object> data = new LinkedHashMap<>();
-        data.put("ok", true);
-        data.put("summary", facadeService.health(sessionId));
-        data.put("config", stripConfig(payload));
-        DiagLog.step(log, "CTL config/load stripConfig 完成, 即将返回", t0);
-        return data;
+        var source = catalog.sourceForProbe(catalog.activeId());
+        var result = siteProbeService.probe(catalog.bind(source, "probe:" + source.id()), key, wd);
+        catalog.rememberProbe(source, result);
+        return result;
     }
 
     private Map<String, Object> stripConfig(ConfigPayload payload) {
@@ -84,12 +74,12 @@ public class TvboxController {
 
     @GetMapping("/config")
     public Map<String, Object> getConfig(HttpSession session) {
-        return stripConfig(facadeService.getConfig(session.getId()));
+        return stripConfig(facadeService.getConfig(catalog.currentContext(null, session.getId())));
     }
 
     @GetMapping("/health")
     public Map<String, Object> health(HttpSession session) {
-        return facadeService.health(session.getId());
+        return facadeService.health(catalog.currentContext(null, session.getId()));
     }
 
     @GetMapping("/source/{key}/home")
@@ -98,7 +88,7 @@ public class TvboxController {
                          @RequestParam(defaultValue = "true") boolean filter) {
         long t0 = System.currentTimeMillis();
         DiagLog.step(log, "CTL home 入口  key=" + key + " filter=" + filter);
-        JsonNode result = facadeService.home(session.getId(), key, filter);
+        JsonNode result = facadeService.home(catalog.currentContext(null, session.getId()), key, filter);
         DiagLog.step(log, "CTL home facadeService.home 返回, 即将序列化响应", t0);
         return result;
     }
@@ -110,30 +100,35 @@ public class TvboxController {
         long t0 = System.currentTimeMillis();
         CategoryRequest req = request == null ? new CategoryRequest() : request;
         DiagLog.step(log, "CTL category 入口  key=" + key + " tid=" + req.getTid());
-        JsonNode result = facadeService.category(session.getId(), key, req.getTid(), req.getPg(), req.isFilter(), req.getExtend());
+        JsonNode result = facadeService.category(catalog.currentContext(null, session.getId()), key, req.getTid(), req.getPg(), req.isFilter(), req.getExtend());
         DiagLog.step(log, "CTL category 返回", t0);
         return result;
     }
 
     @GetMapping("/source/{key}/detail")
     public JsonNode detail(HttpSession session,
+                           @RequestParam(required = false) String sourceId,
                            @PathVariable String key,
                            @RequestParam String id) {
         long t0 = System.currentTimeMillis();
         DiagLog.step(log, "CTL detail 入口  key=" + key + " id=" + id);
-        JsonNode result = facadeService.detail(session.getId(), key, id);
+        String context = catalog.currentContext(sourceId, session.getId());
+        JsonNode result = facadeService.detail(context, key, id);
         DiagLog.step(log, "CTL detail 返回", t0);
+        PlaybackAccess.of(session).detail(context, key, result);
         return result;
     }
 
     @GetMapping("/source/{key}/search")
     public JsonNode search(HttpSession session,
+                           @RequestParam(required = false) String sourceId,
                            @PathVariable String key,
                            @RequestParam String wd,
                            @RequestParam(defaultValue = "false") boolean quick) {
         long t0 = System.currentTimeMillis();
         DiagLog.step(log, "CTL search 入口  key=" + key + " wd=" + wd);
-        JsonNode result = facadeService.search(session.getId(), key, wd, quick);
+        String context = catalog.searchContext(sourceId, session.getId(), key);
+        JsonNode result = facadeService.search(context, key, wd, quick);
         DiagLog.step(log, "CTL search 返回", t0);
         return result;
     }
@@ -145,14 +140,14 @@ public class TvboxController {
         long t0 = System.currentTimeMillis();
         DiagLog.step(log, "CTL searchAll 入口  wd=" + wd);
 
-        String sessionId = session.getId();
+        String sessionId = catalog.currentContext(null, session.getId());
         ConfigPayload payload = facadeService.getConfig(sessionId);
         java.util.List<SiteDefinition> searchable = payload.getSites().stream()
                 .filter(s -> s != null && s.getSearchable() != 0)
                 .toList();
 
-        String progressId = progressTracker.createProgress(searchable.size());
-        ProgressTrackerService.ProgressInfo progress = progressTracker.getProgress(progressId);
+        String progressId = progressTracker.createProgress(session.getId(), searchable.size());
+        ProgressTrackerService.ProgressInfo progress = progressTracker.getProgress(session.getId(), progressId);
 
         // Process in background
         java.util.concurrent.CompletableFuture.runAsync(() -> {
@@ -169,13 +164,18 @@ public class TvboxController {
 
     @GetMapping("/source/{key}/play")
     public JsonNode play(HttpSession session,
+                           @RequestParam(required = false) String sourceId,
                          @PathVariable String key,
                          @RequestParam String flag,
                          @RequestParam String id) {
         long t0 = System.currentTimeMillis();
         DiagLog.step(log, "CTL play 入口  key=" + key + " flag=" + flag);
-        JsonNode result = facadeService.play(session.getId(), key, flag, id);
+        String context = catalog.currentContext(sourceId, session.getId());
+        var access = PlaybackAccess.of(session);
+        access.requireEpisode(context, key, flag, id);
+        JsonNode result = facadeService.play(context, key, flag, id);
         DiagLog.step(log, "CTL play 返回", t0);
+        access.play(context, key, flag, id, result);
         return result;
     }
 
@@ -191,9 +191,9 @@ public class TvboxController {
             return response;
         }
 
-        String sessionId = session.getId();
-        String progressId = progressTracker.createProgress(items.size());
-        ProgressTrackerService.ProgressInfo progress = progressTracker.getProgress(progressId);
+        String sessionId = catalog.currentContext(null, session.getId());
+        String progressId = progressTracker.createProgress(session.getId(), items.size());
+        ProgressTrackerService.ProgressInfo progress = progressTracker.getProgress(session.getId(), progressId);
 
         // Process in background thread
         java.util.concurrent.CompletableFuture.runAsync(() -> {
@@ -257,8 +257,8 @@ public class TvboxController {
     }
 
     @GetMapping("/progress/{id}")
-    public JsonNode getProgress(@PathVariable String id) {
-        ProgressTrackerService.ProgressInfo progress = progressTracker.getProgress(id);
+    public JsonNode getProgress(HttpSession session, @PathVariable String id) {
+        ProgressTrackerService.ProgressInfo progress = progressTracker.getProgress(session.getId(), id);
         com.fasterxml.jackson.databind.node.ObjectNode result = com.fasterxml.jackson.databind.node.JsonNodeFactory.instance.objectNode();
         if (progress == null) {
             result.put("found", false);

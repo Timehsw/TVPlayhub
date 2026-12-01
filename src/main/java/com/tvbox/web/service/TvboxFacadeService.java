@@ -51,14 +51,6 @@ public class TvboxFacadeService {
         this.jarSpiderService = jarSpiderService;
     }
 
-    public ConfigPayload load(String url) {
-        return load(null, url);
-    }
-
-    public ConfigPayload load(String sessionId, String url) {
-        return configService.loadConfig(sessionId, url);
-    }
-
     public ConfigPayload getConfig() {
         return getConfig(null);
     }
@@ -380,7 +372,7 @@ public class TvboxFacadeService {
     }
 
     public JsonNode play(String sessionId, String key, String flag, String id) {
-        String cacheKey = key + "::" + flag + "::" + id;
+        String cacheKey = sessionId + "::" + key + "::" + flag + "::" + id;
         CachedPlayResult cached = playCache.get(cacheKey);
         if (cached != null && !cached.isExpired()) {
             log.info("[PLAY] cache hit for key={} flag={} id={}", key, flag, id);
@@ -415,6 +407,10 @@ public class TvboxFacadeService {
 
         playCache.put(cacheKey, new CachedPlayResult(result));
         return result;
+    }
+
+    JarSpiderService.ProxyResponse proxyForProbe(String context, Map<String,String> params) {
+        return jarSpiderService.proxy(context, params);
     }
 
     public Map<String, Object> health() {
@@ -474,7 +470,7 @@ public class TvboxFacadeService {
         return node;
     }
 
-    private String sanitizePlayableUrl(String input) {
+    static String sanitizePlayableUrl(String input) {
         if (!StringUtils.hasText(input)) {
             return input;
         }
@@ -501,7 +497,7 @@ public class TvboxFacadeService {
         return url;
     }
 
-    private boolean startsWithPlayableScheme(String text) {
+    private static boolean startsWithPlayableScheme(String text) {
         String lower = text.toLowerCase();
         return lower.startsWith("http://")
                 || lower.startsWith("https://")

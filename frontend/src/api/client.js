@@ -55,12 +55,9 @@ export function errorText(err) {
   return err.hint ? `${err.message}${err.hint}` : err.message || '请求失败'
 }
 
-// 配置丢失（比如服务重启）时，由 store 注册重新加载配置的方法，拦截器自动重试一次
-let configReloader = null
-let reloadPromise = null
-
-export function setConfigReloader(fn) {
-  configReloader = fn
+export function bindAccount(user) {
+  if (user) client.defaults.headers.common['X-PlayHub-User'] = user.id
+  else delete client.defaults.headers.common['X-PlayHub-User']
 }
 
 let messageInitialized = false
@@ -77,16 +74,8 @@ export function initMessageHandler() {
       const apiErr = toApiError(err)
       const cfg = err.config || {}
 
-      const lost = apiErr.code === 'SITE_NOT_FOUND' || apiErr.code === 'CONFIG_NOT_LOADED'
-      if (lost && configReloader && !cfg.__retried && !String(cfg.url || '').includes('/api/config/load')) {
-        cfg.__retried = true
-        try {
-          reloadPromise = reloadPromise || configReloader().finally(() => { reloadPromise = null })
-          await reloadPromise
-          return client(cfg)
-        } catch {
-          // 重新加载失败，继续按原错误处理
-        }
+      if (apiErr.status === 401 && !String(cfg.url).startsWith('/api/auth/')) {
+        window.dispatchEvent(new Event('playhub:session-ended'))
       }
 
       // 配置类错误由调用方展示；站点类请求自己展示（silent）

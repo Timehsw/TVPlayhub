@@ -41,16 +41,21 @@ public class ProgressTrackerService {
         public synchronized void addResult(JsonNode result) { this.results.add(result); }
     }
 
-    private final ConcurrentMap<String, ProgressInfo> progressMap = new ConcurrentHashMap<>();
+    private record Job(String owner, long created, ProgressInfo progress) {}
+    private static final long RETENTION_MS = java.time.Duration.ofMinutes(15).toMillis();
+    private final ConcurrentMap<String, Job> progressMap = new ConcurrentHashMap<>();
 
-    public String createProgress(int total) {
-        String id = System.currentTimeMillis() + "-" + (int)(Math.random() * 1000);
-        progressMap.put(id, new ProgressInfo(total));
+    public String createProgress(String owner, int total) {
+        long now = System.currentTimeMillis();
+        progressMap.values().removeIf(job -> now - job.created() >= RETENTION_MS);
+        String id = java.util.UUID.randomUUID().toString();
+        progressMap.put(id, new Job(owner, now, new ProgressInfo(total)));
         return id;
     }
 
-    public ProgressInfo getProgress(String id) {
-        return progressMap.get(id);
+    public ProgressInfo getProgress(String owner, String id) {
+        Job job = progressMap.get(id);
+        return job != null && job.owner().equals(owner) ? job.progress() : null;
     }
 
     public void removeProgress(String id) {

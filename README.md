@@ -1,179 +1,126 @@
-<p align="center">
-  <img src="https://img.shields.io/badge/Java-17+-orange?logo=openjdk" alt="Java 17+">
-  <img src="https://img.shields.io/badge/Spring_Boot-3.x-green?logo=springboot" alt="Spring Boot">
-  <img src="https://img.shields.io/badge/React-18.x-61DAFB?logo=react" alt="React 18">
-  <img src="https://img.shields.io/badge/Ant_Design-5.x-1677FF?logo=antdesign" alt="Ant Design">
-  <img src="https://img.shields.io/badge/Docker-Ready-2496ED?logo=docker" alt="Docker">
-</p>
+# TVPlayhub V1.1
 
-<h1 align="center">
-  <img src="https://raw.githubusercontent.com/twitter/twemoji/master/assets/svg/1f3ac.svg" width="40" />
-  PlayHub
-</h1>
+自托管影视搜索与播放服务。管理员维护全站数据源和账号。普通用户通过搜索选片、选集播放，并在自己的历史中跨设备续播。
 
-<p align="center">
-  <strong>AI 增强 · 多源聚合 · 影视播放平台</strong>
-</p>
+## Docker 启动
 
-![项目访问预览](https://esa-bucket.humorously.cn/QQ20260601-173550.webp)
+在仓库根目录执行。镜像使用本项目的发布 JAR，标签 `tvplayhub:v1.1` 为本地构建标签。
 
-<p align="center">
-  <a href="#-核心亮点">核心亮点</a> •
-  <a href="#-快速部署">快速部署</a> •
-  <a href="#-使用指南">使用指南</a> •
-  <a href="#-架构概览">架构概览</a>
-</p>
-
----
-
-## <img src="https://raw.githubusercontent.com/twitter/twemoji/master/assets/svg/2728.svg" width="24" /> 核心亮点
-
-<table>
-  <tr>
-    <td align="center" width="33%">
-      <img src="https://raw.githubusercontent.com/twitter/twemoji/master/assets/svg/1f916.svg" width="48" />
-      <br /><strong>AI 智能聚合</strong>
-    </td>
-    <td align="center" width="33%">
-      <img src="https://raw.githubusercontent.com/twitter/twemoji/master/assets/svg/269b.svg" width="48" />
-      <br /><strong>多源并行搜索</strong>
-    </td>
-    <td align="center" width="33%">
-      <img src="https://raw.githubusercontent.com/twitter/twemoji/master/assets/svg/26a1.svg" width="48" />
-      <br /><strong>秒级响应</strong>
-    </td>
-  </tr>
-  <tr>
-    <td>
-      告别逐个源翻找。AI 自动将同名影片的多个播放源合并在一起，并智能推荐最匹配的内容。<b>一次搜索，全网结果。</b>
-    </td>
-    <td>
-      后端多线程并发搜索所有数据源，前端轮询进度实时反馈。
-    </td>
-    <td>
-      播放地址缓存、详情缓存、智能增量更新。<b>点击即播，流畅不等待。</b>
-    </td>
-  </tr>
-</table>
-
-<br />
-
-<table>
-  <tr>
-    <td align="center" width="33%">
-      <img src="https://raw.githubusercontent.com/twitter/twemoji/master/assets/svg/1f4fa.svg" width="48" />
-      <br /><strong>直播聚合 &amp; EPG</strong>
-    </td>
-    <td align="center" width="33%">
-      <img src="https://raw.githubusercontent.com/twitter/twemoji/master/assets/svg/1f31f.svg" width="48" />
-      <br /><strong>AI 增强体验</strong>
-    </td>
-  </tr>
-  <tr>
-    <td>
-      同名频道自动合并，多源互为备份。<b>EPG 节目单时间轴</b>，想看什么一目了然。
-    </td>
-    <td>
-      AI 不仅合并搜索结果，还能<b>整合多源影片详情</b>（导演、演员、简介），<b>清洗播放地址</b>去除无效参数。
-    </td>
-  </tr>
-</table>
-
----
-
-## <img src="https://raw.githubusercontent.com/twitter/twemoji/master/assets/svg/1f4e6.svg" width="24" /> 快速部署
-
-### Docker（推荐）
-
-```bash
-docker pull mcgtekwrt/playhub
-docker run -d --name playhub -p 18080:18080 mcgtekwrt/playhub
+```sh
+cp -n .env.example .env
 ```
 
-```bash
-指定安装linux/arm/v7版本：
-docker pull --platform linux/arm/v7 mcgtekwrt/playhub:latest
-docker run -d --name playhub -p 18080:18080 mcgtekwrt/playhub
+极空间 NAS 的内网 IP 为 `192.168.1.26`。为让其他服务器也能访问服务，在 `.env` 中设置以下两项，让 Docker 在宿主机所有 IPv4 接口上发布 `24561` 端口。
+
+```dotenv
+PLAYHUB_BIND_IP=0.0.0.0
+PLAYHUB_PORT=24561
 ```
 
-启动后访问 **http://localhost:18080**
+保存后执行以下命令启动服务或更新已有容器的端口映射。
 
-> 自定义端口：`-p 8080:18080` → 访问 `http://localhost:8080`
-
-### 本地开发与自建镜像
-
-需要 JDK 17、Maven 3.9、Node 22。网络需要代理时，Maven 用 JVM 参数（`MAVEN_OPTS="-Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=7890"`），Docker 构建用 `--network=host` 加 `--build-arg HTTPS_PROXY=...`。
-
-```bash
-# 1. 构建前端，产物输出到 src/main/resources/static
-cd frontend && npm ci && npm run build && cd ..
-
-# 2. 打包后端（会把前端一起打进 jar），并运行单元测试
-mvn package
-
-# 3. 本地运行，访问 http://127.0.0.1:18080
-java -jar target/playhub-1.0.1.jar --spring.config.additional-location=file:docker/application.yml
-
-# 4. 构建自己的镜像（Dockerfile 直接复制 target/playhub-*.jar）
-docker build -t <你的DockerHub用户名>/tvplayhub:latest .
-docker push <你的DockerHub用户名>/tvplayhub:latest
+```sh
+sudo install -d -m 0700 -o 10001 -g 10001 ./data
+docker compose up -d --build
 ```
 
-> 仓库里提交的是构建好的 `target/playhub-*.jar`，Dockerfile 和 GitHub Actions 都直接使用它。改了前端或后端后，需要重新执行第 1、2 步并提交新的 jar。
+任何能连接到 NAS 内网且获准访问 TCP `24561` 端口的服务器，都可以通过 <http://192.168.1.26:24561> 访问服务。首次打开时填写账号、密码和确认密码即可创建管理员。第一个成功提交的人会成为管理员，请先在本机或可信内网完成这一步，再开放公网反代。此后使用已创建的账号登录。把数据目录交给容器用户 UID/GID `10001:10001` 读写，宿主机上可用等效 NAS ACL 授权。自选目录时先创建该目录，再在 `.env` 中设置 `PLAYHUB_HOST_DATA`。挂错一个空目录时会看到初始化页，此时先停服务核对挂载。
 
-### 内置配置包与站点状态
+## 第一次使用
 
-首页顶部可一键切换内置的「东篱」「肥猫」配置包，也可在设置里加载自己的配置地址（中文域名可直接粘贴）。站点默认只显示测试验证过「能搜索、能选集、能读到视频数据」的站点，其余默认隐藏。
+1. 管理员进入「设置 → 数据源」。全站默认使用东篱。也可给自己的 TVBox 配置起名并验证、保存。
+2. 打开「站点管理」查看或测试该源内的站点。地址能够解析、站点实际能播放是两项独立结果。单个上游失败不会证明其他站点都不能播放。
+3. 选好数据源后点击「设为全站使用」。大家的下一次搜索使用该源，已经打开的播放器继续当前集。
+4. 在「用户管理」创建普通账号，可停用、启用、重置密码。普通用户登录后进入搜索页，通过结果或历史进入播放器。
+5. 播放进度随账号保存。原数据源已停用时，从历史按片名在当前源重新搜索。
 
-- 内置的测试结果在 `frontend/src/data/siteStatus.json`，是某一时刻的快照；上游站点会变化，可在「站点」页重新测试，结果只保存在本机浏览器里。
-- 测试接口为 `GET /api/source/{站点}/probe?wd=仙逆,庆余年`，服务端依次做搜索、详情、取播放地址，并真正读取视频清单和首个分片。
+仅添加自己信任的配置。TVBox 扩展可以包含由服务端运行的 JAR 或脚本。保持镜像默认的非 root 用户，只挂载服务自身的数据目录。
 
----
+## NAS 迁移与备份
 
-## <img src="https://raw.githubusercontent.com/twitter/twemoji/master/assets/svg/1f4d6.svg" width="24" /> 使用指南
+服务以**一个运行实例、一份持久化目录**为单位。账号、密码校验信息、数据源、当前启用源、系统设置、站测和每个账号的历史都随该目录迁移。目录可能包含上游密钥等敏感信息，限制为管理员和容器账户访问，在私有位置保存归档。设置页导出的系统配置用于复用设置，完整迁移使用整个数据目录。
 
-### 1. 加载配置
+**旧设备**。以下命令以默认目录 `./data` 为例，自定义路径时替换 `-C` 后的目录。停止应用后等待备份完成再迁移，避免同时写入。若只做备份，完成后可 `docker compose start`。
 
-打开设置面板，输入 TVBox 配置 JSON 地址（支持历史记录自动保存）：
-
+```sh
+docker compose stop playhub
+install -d -m 0700 ./backups
+(umask 077; sudo tar -C ./data -czf - . > "./backups/playhub-$(date +%Y%m%d-%H%M%S).tgz")
 ```
-https://example.com/tvbox.json
+
+**目标 NAS**。把归档和本项目复制到 NAS。使用一个新的专用目录，例 `/volume1/docker/playhub/data`，把下方示例文件名替换成实际归档名。
+
+```sh
+sudo install -d -m 0700 -o 10001 -g 10001 /volume1/docker/playhub/data
+sudo tar -xzf playhub-backup.tgz -C /volume1/docker/playhub/data
 ```
 
-### 2. 搜索影片
+在 NAS 项目的 `.env` 设置 `PLAYHUB_HOST_DATA=/volume1/docker/playhub/data`，再运行 `docker compose up -d --build`。使用原账号登录，核对当前数据源、停用账号、历史的集数和进度。确认后将域名切换到 NAS。同步工具可传送已完成的归档。不要让两个活动实例同时写一份目录。V1.0 的浏览器历史没有账号归属，升级时不会自动分配给第一个登录者。
 
-在搜索框输入关键词，PlayHub 会**并行搜索所有数据源**，并以进度条展示实时进度。
+## HTTPS 公网反向代理
 
-> 开启 **AI 增强**（设置 → AI 增强）后，AI 自动将同名的不同源合并，并推荐最符合搜索意图的影片。
+NAS 部署后的反向代理访问地址为 <https://v.thinkingh.top:8443>。
 
-### 3. 播放体验
+反向代理运行在另一台内网服务器时，上游填 `http://192.168.1.26:24561`。运行在 NAS 宿主机上时，可填 `http://127.0.0.1:24561`。如果反向代理也是容器，则将两者加入一个专用 Docker 网络，上游填 `http://playhub:18080`。公网访问使用 HTTPS 反代端口 `8443`，`24561` 供内网直连。
 
-- 进入详情页，选择线路和集数
-- 播放器支持长按 3x 倍速、空格键暂停/播放
-- 浏览记录**自动保存**播放进度，下次进入直接跳转
+1. 将域名解析到公网入口，配置有效的 TLS 证书，在**独立域名根路径**发布站点。
+2. 代理覆盖而非透传客户端的转发头，传入真实的 Host、HTTPS scheme 和外部端口。对该受信代理，在 `.env` 设置 `FORWARD_HEADERS_STRATEGY=framework` 并重建容器。完整示例见 [Nginx 配置](docker/nginx.conf.example)。
+3. 全站路径一并代理，包含 `/api/`、`/proxy`、静态资源。保留 Cookie、Range、If-Range，不缓存登录响应、用户历史或媒体代理响应。只转发应用端口，数据目录无需任何 Web 文件映射。
+4. 手机关闭 Wi-Fi，使用公网域名登录，实际完成搜索、选集、播放、拖动进度。随后换设备打开历史继续播放。
 
-### 4. 多源聚合（AI 增强）
+服务支持系统信任的上游 HTTPS 证书。自建片库或 AI 服务使用私有 CA 时，将该 CA 加入容器的 JVM 信任库。
 
-当 AI 增强开启时：
+支持同源的应用播放代理和浏览器可达的 HTTPS 媒体。上游直接给出 HTTP、仅局域网可达地址、禁止跨域的清单或已过期的签名时，换用可在浏览器中访问的线路。即使站点在 NAS 上测试为可播放，手机仍需能取得清单及分片。
 
-| 阶段 | 说明 |
-|------|------|
-| 🔍 搜索 | AI 分析所有结果，合并同名影片 |
-| 🎯 推荐 | AI 选出最符合搜索意图的影片 |
-| 📋 详情 | AI 整合多个源的导演、演员、简介 |
-| 🔗 播放 | AI 清洗 URL，去除无效参数 |
+## 部署记录：极空间 NAS（镜像 v1.0）
 
-### 5. 直播
+2026-12-01 把镜像 `thinkingh/tvplayhub:v1.0` 部署到极空间 NAS，用 `zspace-cli` 创建 Compose 项目。这是 v1.0 的部署，没有账号体系，也没有持久化目录。
 
-设置面板填写 M3U 直播源地址，PlayHub 自动合并同名频道、加载 EPG 节目单。
+| 项目 | 值 |
+|---|---|
+| Compose 项目名 | `tvplayhub` |
+| 目录 | `/nvme11/my/data/Docker/tvplayhub/`，和其他容器同级，文件为 `docker-compose.yml` |
+| 容器名 | `tvplayhub` |
+| 端口 | 宿主机 `24561` → 容器 `18080`，反向代理上游填这个端口 |
+| 反代地址 | <https://v.thinkingh.top:8443> |
 
----
+```yaml
+version: "3.8"
+services:
+  tvplayhub:
+    image: thinkingh/tvplayhub:v1.0
+    container_name: tvplayhub
+    restart: always
+    ports:
+      - "24561:18080"
+    environment:
+      # NAS 直连外网很慢或不通，经局域网代理访问。Java 不读取 http_proxy，需要通过 JAVA_OPTS 传。
+      - JAVA_OPTS=-Xms64m -Xmx384m -XX:+UseG1GC -XX:MaxGCPauseMillis=200 -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/opt/playhub/logs/ -Dhttp.proxyHost=192.168.1.73 -Dhttp.proxyPort=7890 -Dhttps.proxyHost=192.168.1.73 -Dhttps.proxyPort=7890 -Dhttp.nonProxyHosts=localhost|127.*|10.*|172.16.*|192.168.*
+      - HTTP_PROXY=http://192.168.1.73:7890
+      - HTTPS_PROXY=http://192.168.1.73:7890
+      - NO_PROXY=localhost,127.0.0.1,192.168.0.0/16,10.0.0.0/8,172.16.0.0/12
+```
 
-## <img src="https://raw.githubusercontent.com/twitter/twemoji/master/assets/svg/1f31f.svg" width="24" /> 致谢
+**更新镜像**：在 NAS 的 Compose 里把 `image` 改成新标签（不要覆盖同名标签，否则 NAS 不会重新拉取），再用 `docker compose rebuild` 重建，等容器显示 `healthy` 后打开反代地址验证。
 
-- [takagen99/TVBoxOSC](https://github.com/takagen99/TVBoxOSC) — 灵感与核心逻辑来源
+**代理**：容器出站请求都走局域网内 `192.168.1.73:7890`。那台机器关机，容器就连不上外网，配置、插件 jar 和站点接口都会超时。没有代理时，NAS 访问插件地址会超时约 30 秒，肥猫的插件站点全部加载失败。
 
-<p align="center">
-  <br />
-  <sub>如果 PlayHub 对你有用，欢迎给个 ⭐</sub>
-</p>
+**验证（通过反代）**：东篱首页、肥猫首页、搜索「仙逆」、详情、播放均已走通，视频进度能推进。
+
+**已知问题**：肥猫的「金牌｜影视」在 NAS 上连续报「站点插件执行出错」，本机却可播放，内置的站点状态是在本机测的，与 NAS 实际不一致。到「站点」页重新测试可以更新本机浏览器里的结果。
+
+**安全**：反代对公网开放，没有任何访问限制。v1.0 没有登录，任何人都能打开页面，并让 NAS 请求任意网址。
+
+## 从源码构建
+
+需要 JDK 17、Maven 3.9、Node.js 22 或更高版本及 Docker Compose。改动源码后，先重新生成 JAR，再构建镜像。
+
+```sh
+(cd frontend && npm ci && npm run build)
+mvn clean package
+docker compose build
+```
+
+本地无 Docker 开发可用 `sh start.sh 18080` 运行已构建的 JAR。Vite 开发服务器在 `frontend` 下通过 `npm run dev` 启动，API 默认转到本机 18080。持续集成使用当前修订的源码重新构建发布包。
+
+灵感与核心逻辑来源：[TVBoxOSC](https://github.com/takagen99/TVBoxOSC)。

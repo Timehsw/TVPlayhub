@@ -35,7 +35,7 @@ RUN if [ -n "$APT_MIRROR_HOST" ]; then \
 
 WORKDIR /opt/playhub
 
-COPY target/playhub-*.jar app/playhub.jar
+COPY target/playhub-1.1.0.jar app/playhub.jar
 COPY scripts/ scripts/
 COPY tools/dex-tools-v2.4/ tools/dex-tools-v2.4/
 COPY docker/application.yml config/application.yml
@@ -44,15 +44,17 @@ RUN mkdir -p data/cache logs run .cache/android-cache .cache/android-external .c
     && chmod +x tools/dex-tools-v2.4/*.sh \
     && find scripts -type d -name __pycache__ -prune -exec rm -rf {} + \
     && find scripts -type f -name "*.pyc" -delete \
-    && groupadd -r playhub \
-    && useradd -r -g playhub -d /opt/playhub playhub \
+    && groupadd --gid 10001 playhub \
+    && useradd --uid 10001 --gid 10001 --no-create-home -d /opt/playhub playhub \
     && chown -R playhub:playhub /opt/playhub
 
+ENV PLAYHUB_DATA_DIR=/opt/playhub/data
 USER playhub
+VOLUME ["/opt/playhub/data"]
 
 EXPOSE 18080
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
-    CMD curl -fsS "http://127.0.0.1:${APP_PORT}/api/health" >/dev/null || exit 1
+    CMD curl -fsS "http://127.0.0.1:${APP_PORT}/api/auth/status" >/dev/null || exit 1
 
 ENTRYPOINT ["sh", "-c", "exec java ${JAVA_OPTS} -jar app/playhub.jar --spring.config.additional-location=file:config/application.yml \"$@\"", "--"]

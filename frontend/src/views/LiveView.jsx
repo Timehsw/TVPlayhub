@@ -3,6 +3,7 @@ import { Typography, Button, Empty, Spin, Tag, Space, message, Progress } from '
 import { VideoCameraOutlined, ReloadOutlined, SoundOutlined, WarningOutlined, ClockCircleOutlined } from '@ant-design/icons'
 import { motion } from 'framer-motion'
 import { useStore } from '../stores/useStore'
+import { settings as loadSettings } from '../api/platform'
 import PlyrPlayer from '../components/PlyrPlayer'
 
 const { Title, Text } = Typography
@@ -54,7 +55,8 @@ function programmeState(p) {
 
 export default function LiveView() {
   const store = useStore()
-  const { liveChannels, liveGroups, currentLiveChannelId, currentLiveSourceIndex, settings } = store
+  const { liveChannels, liveGroups, currentLiveChannelId, currentLiveSourceIndex } = store
+  const [settings,setSettings] = useState({})
   const [loading, setLoading] = useState(false)
   const [selectedGroup, setSelectedGroup] = useState('')
   const [playerFailed, setPlayerFailed] = useState(false)
@@ -70,7 +72,18 @@ export default function LiveView() {
     finally { setLoading(false) }
   }, [settings.liveSourceUrl, settings.liveEpgUrl, store])
 
-  useEffect(() => { if (liveChannels.length === 0 && settings.liveSourceUrl) handleLoad() }, [])
+  useEffect(() => {
+    let mounted=true
+    loadSettings().then(data=>{
+      if (!mounted) return
+      setSettings(data)
+      if (data.liveSourceUrl) {
+        setLoading(true)
+        store.loadLiveData(data.liveSourceUrl,data.liveEpgUrl).catch(e=>message.error(e.message)).finally(()=>{if(mounted)setLoading(false)})
+      }
+    }).catch(e=>message.error(e.message))
+    return ()=>{mounted=false}
+  }, [])
 
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 30000)

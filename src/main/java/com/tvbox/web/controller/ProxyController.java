@@ -24,7 +24,9 @@ public class ProxyController {
     @GetMapping("/proxy")
     public ResponseEntity<StreamingResponseBody> proxy(HttpSession session,
                                                        @RequestParam Map<String, String> params) {
-        JarSpiderService.ProxyResponse response = jarSpiderService.proxy(session.getId(), params);
+        var grants = com.tvbox.web.service.PlaybackAccess.of(session);
+        String context = grants.proxyContext(params);
+        JarSpiderService.ProxyResponse response = jarSpiderService.proxy(context, params);
         if (response == null) {
             return ResponseEntity.notFound().build();
         }
@@ -32,13 +34,27 @@ public class ProxyController {
         StreamingResponseBody body = outputStream -> {
             try (InputStream inputStream = response.body()) {
                 if (inputStream != null) {
-                    inputStream.transferTo(outputStream);
+                    byte[] prefix = inputStream.readNBytes(7);
+                    if (java.util.Arrays.equals(prefix, "#EXTM3U".getBytes(java.nio.charset.StandardCharsets.US_ASCII))) {
+                        final int limit = 2 * 1024 * 1024;
+                        byte[] rest = inputStream.readNBytes(limit + 1);
+                        if (rest.length > limit) throw new java.io.IOException("播放清单过大");
+                        String playlist = com.tvbox.web.service.PlaybackAccess.publicPlaylist("#EXTM3U" + new String(rest, java.nio.charset.StandardCharsets.UTF_8));
+                        grants.playlist(context, playlist);
+                        outputStream.write(playlist.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                    } else {
+                        outputStream.write(prefix);
+                        inputStream.transferTo(outputStream);
+                    }
                 }
             }
         };
 
         HttpHeaders headers = new HttpHeaders();
         headers.add(HttpHeaders.CONTENT_TYPE, response.contentType());
+        headers.set("X-Content-Type-Options", "nosniff");
+        headers.set("Content-Security-Policy", "default-src 'none'; sandbox");
+        headers.setCacheControl("private, no-store");
         return ResponseEntity.status(response.status())
                 .headers(headers)
                 .body(body);

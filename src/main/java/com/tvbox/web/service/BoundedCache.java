@@ -39,20 +39,20 @@ final class BoundedCache<K, V> {
     }
 
     V get(K key) {
-        lock.readLock().lock();
+        lock.writeLock().lock(); // access-order lookup mutates the LRU list
         try {
             return map.get(key);
         } finally {
-            lock.readLock().unlock();
+            lock.writeLock().unlock();
         }
     }
 
     V getOrDefault(K key, V defaultValue) {
-        lock.readLock().lock();
+        lock.writeLock().lock(); // access-order lookup mutates the LRU list
         try {
             return map.getOrDefault(key, defaultValue);
         } finally {
-            lock.readLock().unlock();
+            lock.writeLock().unlock();
         }
     }
 

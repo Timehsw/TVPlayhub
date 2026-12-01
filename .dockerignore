@@ -15,10 +15,10 @@ tools/*
 !tools/dex-tools-v2.4/
 !tools/dex-tools-v2.4/**
 
-# Keep built JAR
+# Keep the current release artifact only
 !target/
 target/*
-!target/playhub-*.jar
+!target/playhub-1.1.0.jar
 
 # Keep scripts (JS/Python spider runtimes)
 !scripts/

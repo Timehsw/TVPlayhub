@@ -6,7 +6,12 @@ set -e
 
 PORT="${1:-18080}"
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-JAR_FILE="$SCRIPT_DIR/playhub/target/tvbox-webapp-1.0.0.jar"
+JAR_FILE="$SCRIPT_DIR/target/playhub-1.1.0.jar"
+cd "$SCRIPT_DIR"
+export PLAYHUB_DATA_DIR="${PLAYHUB_DATA_DIR:-$SCRIPT_DIR/data}"
+export APP_LOG_FILE="${APP_LOG_FILE:-$SCRIPT_DIR/.logs/playhub.log}"
+export APP_CACHE_DIR="${APP_CACHE_DIR:-$SCRIPT_DIR/.cache/tvbox}"
+if [ "$#" -gt 0 ]; then shift; fi
 CONFIG_FILE="$SCRIPT_DIR/docker/application.yml"
 
 # Detect available memory and set heap accordingly
