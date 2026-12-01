@@ -15,6 +15,12 @@ logging:
   file:
     name: ${APP_LOG_FILE:/opt/playhub/logs/tvbox-webapp.log}
 
+# jar 内置配置会在启动时开启内嵌的 Spider Bridge 并去外网下载 spider.jar，
+# 外网不通时会卡住甚至启动失败。容器默认不使用 Bridge（spider-bridge-url 为空），这里默认关闭；
+# 确实需要时可设置环境变量 BRIDGE_PORT=18081，并同时设置 SPIDER_BRIDGE_URL=http://localhost:18081。
+bridge:
+  port: ${BRIDGE_PORT:0}
+
 app:
   cache-dir: ${APP_CACHE_DIR:/opt/playhub/data/cache}
   spider-bridge-url: ${SPIDER_BRIDGE_URL:}
